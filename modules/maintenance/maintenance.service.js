@@ -42,10 +42,10 @@ exports.getMaintenanceWithPagination = async (payload) => {
   return { data: maintenances, meta };
 };
 
-exports.getMaintenanceById = async (maintenanceId) => {
-  joi.validate(maintenanceId, joiSchema.getMaintenanceById);
+exports.getMaintenanceById = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getMaintenanceById);
 
-  return maintenanceValidation.throwErrorIfMaintenanceDoesNotExist(maintenanceId);
+  return maintenanceValidation.throwErrorIfMaintenanceDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
 };
 
 exports.createMaintenance = async (payload, attachmentPayload) => {
@@ -54,11 +54,11 @@ exports.createMaintenance = async (payload, attachmentPayload) => {
 
     await workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace);
     await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, validatedPayload.workspace);
-    await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.type);
-    await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.vendor);
+    await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.type, validatedPayload.workspace);
+    await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.vendor, validatedPayload.workspace);
 
     if (validatedPayload.priority) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.priority);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.priority, validatedPayload.workspace);
     } else {
       const priority = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.MAINTENANCE, "priority");
 
@@ -67,10 +67,10 @@ exports.createMaintenance = async (payload, attachmentPayload) => {
 
     if (validatedPayload.checklist?.length) {
       for (const c of validatedPayload.checklist) {
-        await picklistValidation.throwErrorIfPicklistDoesNotExist(c.item);
+        await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(c.item, validatedPayload.workspace);
 
         if (c.condition) {
-          await picklistValidation.throwErrorIfPicklistDoesNotExist(c.condition);
+          await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(c.condition, validatedPayload.workspace);
         } else {
           const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.MAINTENANCE, "checklist.condition");
           c.condition = condition._id;
@@ -109,26 +109,26 @@ exports.updateMaintenance = async (payload, attachmentPayload) => {
   try {
     const validatedPayload = joi.validate(payload, joiSchema.updateMaintenance);
 
-    const existingMaintenance = await maintenanceValidation.throwErrorIfMaintenanceDoesNotExist(validatedPayload.id);
+    const existingMaintenance = await maintenanceValidation.throwErrorIfMaintenanceDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
     const updatePayload = {};
 
     if (validatedPayload.vehicle && validatedPayload.vehicle !== String(existingMaintenance?.vehicle._id)) {
-      await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, existingMaintenance?.workspace?._id);
+      await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, String(existingMaintenance?.workspace?._id));
       updatePayload.vehicle = validatedPayload.vehicle;
     }
 
     if (validatedPayload.type && validatedPayload.type !== String(existingMaintenance?.type._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.type);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.type, String(existingMaintenance?.workspace?._id));
       updatePayload.type = validatedPayload.type;
     }
 
     if (validatedPayload.priority && validatedPayload.priority !== String(existingMaintenance?.priority._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.priority);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.priority, String(existingMaintenance?.workspace?._id));
       updatePayload.priority = validatedPayload.priority;
     }
 
     if (validatedPayload.vendor && validatedPayload.vendor !== String(existingMaintenance?.vendor._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.vendor);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.vendor, String(existingMaintenance?.workspace?._id));
 
       updatePayload.vendor = validatedPayload.vendor;
     }
@@ -163,10 +163,10 @@ exports.updateMaintenance = async (payload, attachmentPayload) => {
 
     if (validatedPayload.checklist && !lodash.isEqual(validatedPayload.checklist, existingMaintenance?.checklist)) {
       for (const c of validatedPayload.checklist) {
-        await picklistValidation.throwErrorIfPicklistDoesNotExist(c.item);
+        await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(c.item, String(existingMaintenance?.workspace?._id));
 
         if (c.condition) {
-          await picklistValidation.throwErrorIfPicklistDoesNotExist(c.condition);
+          await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(c.condition, String(existingMaintenance?.workspace?._id));
         } else {
           const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.MAINTENANCE, "checklist.condition");
           c.condition = condition._id;
@@ -219,12 +219,12 @@ exports.updateMaintenance = async (payload, attachmentPayload) => {
   }
 };
 
-exports.deleteMaintenance = async (maintenanceId) => {
-  joi.validate(maintenanceId, joiSchema.getMaintenanceById);
+exports.deleteMaintenance = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getMaintenanceById);
 
-  await maintenanceValidation.throwErrorIfMaintenanceDoesNotExist(maintenanceId);
-  await attachmentService.deleteAttachmentsByResource(MODELS.MAINTENANCE, maintenanceId);
-  await maintenanceRepository.deleteMaintenanceById(maintenanceId);
+  await maintenanceValidation.throwErrorIfMaintenanceDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
+  await attachmentService.deleteAttachmentsByResource(MODELS.MAINTENANCE, validatedPayload.id);
+  await maintenanceRepository.deleteMaintenanceById(validatedPayload.id);
 
-  return { deletedId: maintenanceId };
+  return { deletedId: validatedPayload.id };
 };

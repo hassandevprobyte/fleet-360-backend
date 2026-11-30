@@ -7,7 +7,9 @@ const maintenanceService = require("./maintenance.service");
 // @route   GET /api/v1/maintenance/all
 // @access  Private
 exports.getAllMaintenance = asyncHandler(async (req, res) => {
-  const data = await maintenanceService.getAllMaintenance(req.filters);
+  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
+
+  const data = await maintenanceService.getAllMaintenance(filters);
 
   res.status(200).json(data);
 });
@@ -17,7 +19,7 @@ exports.getAllMaintenance = asyncHandler(async (req, res) => {
 // @access  Private
 exports.getMaintenanceWithPagination = asyncHandler(async (req, res) => {
   const payload = {
-    filters: req.filters,
+    filters: { ...req.filters, workspace: req.context?.workspace?._id },
     page: req.pagination.page,
     pageSize: req.pagination.pageSize,
     sort: req.pagination.sort,
@@ -32,7 +34,12 @@ exports.getMaintenanceWithPagination = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/maintenance/:id
 // @access  Private
 exports.getMaintenanceById = asyncHandler(async (req, res) => {
-  const data = await maintenanceService.getMaintenanceById(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await maintenanceService.getMaintenanceById(payload);
 
   res.status(200).json(data);
 });
@@ -41,8 +48,8 @@ exports.getMaintenanceById = asyncHandler(async (req, res) => {
 // @route   POST /api/v1/maintenance
 // @access  Private
 exports.createMaintenance = asyncHandler(async (req, res) => {
-  const maintenancePayload = {
-    workspace: req.context?.workspaceId,
+  const payload = {
+    workspace: req.context?.workspace?._id,
     vehicle: req.body.vehicle,
     type: req.body.type,
     status: req.body.status,
@@ -64,7 +71,7 @@ exports.createMaintenance = asyncHandler(async (req, res) => {
     uploadedBy: req.context?.user._id,
   };
 
-  const data = await maintenanceService.createMaintenance(maintenancePayload, attachmentPayload);
+  const data = await maintenanceService.createMaintenance(payload, attachmentPayload);
 
   res.status(201).json(data);
 });
@@ -73,7 +80,8 @@ exports.createMaintenance = asyncHandler(async (req, res) => {
 // @route   PATCH /api/v1/maintenance/:id
 // @access  Private
 exports.updateMaintenance = asyncHandler(async (req, res) => {
-  const maintenancePayload = {
+  const payload = {
+    workspace: req.context?.workspace?._id,
     id: req.params.id,
     vehicle: req.body.vehicle,
     type: req.body.type,
@@ -97,7 +105,7 @@ exports.updateMaintenance = asyncHandler(async (req, res) => {
     uploadedBy: req.context?.user._id,
   };
 
-  const data = await maintenanceService.updateMaintenance(maintenancePayload, attachmentPayload);
+  const data = await maintenanceService.updateMaintenance(payload, attachmentPayload);
 
   res.status(200).json(data);
 });
@@ -106,7 +114,12 @@ exports.updateMaintenance = asyncHandler(async (req, res) => {
 // @route   DELETE /api/v1/maintenance/:id
 // @access  Private
 exports.deleteMaintenance = asyncHandler(async (req, res) => {
-  const data = await maintenanceService.deleteMaintenance(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await maintenanceService.deleteMaintenance(payload);
 
   res.status(200).json(data);
 });

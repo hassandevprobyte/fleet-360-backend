@@ -53,10 +53,10 @@ exports.getPicklistsWithPagination = async (payload) => {
   return { data: picklists, meta };
 };
 
-exports.getPicklistById = async (picklistId) => {
-  joi.validate(picklistId, joiSchema.getPicklistById);
+exports.getPicklistById = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getPicklistById);
 
-  return picklistValidation.throwErrorIfPicklistDoesNotExist(picklistId);
+  return picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
 };
 
 exports.createPicklist = async (payload) => {
@@ -103,9 +103,7 @@ exports.createPicklist = async (payload) => {
 exports.updatePicklist = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.updatePicklist);
 
-  console.log(validatedPayload);
-
-  const existingPicklist = await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.id);
+  const existingPicklist = await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
 
   const updatePayload = {};
 
@@ -196,11 +194,11 @@ exports.updatePicklist = async (payload) => {
 exports.reorderPicklist = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.reorderPicklist);
 
-  await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.draggedPicklistId);
-  await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.targetPicklistId);
+  await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.draggedPicklistId);
+  await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.targetPicklistId);
 
   if (validatedPayload.targetParentPicklistId) {
-    await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.targetParentPicklistId);
+    await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.targetParentPicklistId);
   }
 
   const { draggedPicklistId, targetPicklistId, targetParentPicklistId } = validatedPayload;
@@ -250,17 +248,17 @@ exports.reorderPicklist = async (payload) => {
   return updated;
 };
 
-exports.deletePicklist = async (picklistId) => {
-  joi.validate(picklistId, joiSchema.getPicklistById);
+exports.deletePicklist = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getPicklistById);
 
   await Promise.all([
-    picklistValidation.throwErrorIfPicklistDoesNotExist(picklistId),
-    picklistValidation.throwErrorIfDefaultPicklistIsBeingDeleted(picklistId),
-    picklistValidation.throwErrorIfParentPicklistIsBeingDeleted(picklistId),
-    picklistValidation.throwErrorIfPicklistIsAssignedOnResource(picklistId),
+    picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace),
+    picklistValidation.throwErrorIfDefaultPicklistIsBeingDeletedInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace),
+    picklistValidation.throwErrorIfParentPicklistIsBeingDeletedInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace),
+    picklistValidation.throwErrorIfPicklistIsAssignedOnResourceInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace),
   ]);
 
-  await picklistRepository.deletePicklistById(picklistId);
+  await picklistRepository.deletePicklistById(validatedPayload.id);
 
-  return { deletedId: picklistId };
+  return { deletedId: validatedPayload.id };
 };

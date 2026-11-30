@@ -6,8 +6,8 @@ const insuranceRepository = require("./insurance.repository");
 // Constants
 const { MESSAGE: message } = require("../../common/constants");
 
-exports.throwErrorIfInsuranceDoesNotExist = async (insuranceId) => {
-  const insurance = await insuranceRepository.getInsuranceById(insuranceId);
+exports.throwErrorIfInsuranceDoesNotExistInContextOfWorkspace = async (insuranceId, workspaceId) => {
+  const insurance = await insuranceRepository.getInsuranceByIdAndWorkspaceId(insuranceId, workspaceId);
 
   if (!insurance) {
     throw Boom.notFound(message.error.insurance.notFound);

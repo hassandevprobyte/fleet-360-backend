@@ -41,10 +41,10 @@ exports.getInsuranceWithPagination = async (payload) => {
   return { data: insurance, meta };
 };
 
-exports.getInsuranceById = async (insuranceId) => {
-  joi.validate(insuranceId, joiSchema.getInsuranceById);
+exports.getInsuranceById = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getInsuranceById);
 
-  return insuranceValidation.throwErrorIfInsuranceDoesNotExist(insuranceId);
+  return insuranceValidation.throwErrorIfInsuranceDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
 };
 
 exports.createInsurance = async (payload, attachmentPayload) => {
@@ -54,7 +54,7 @@ exports.createInsurance = async (payload, attachmentPayload) => {
 
     await workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace);
     await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, validatedPayload.workspace);
-    await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.provider);
+    await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.provider, validatedPayload.workspace);
 
     const insurance = await insuranceRepository.createInsurance(validatedPayload);
 
@@ -83,7 +83,7 @@ exports.updateInsurance = async (payload, attachmentPayload) => {
   try {
     const validatedPayload = joi.validate(payload, joiSchema.updateInsurance);
 
-    const existingInsurance = await insuranceValidation.throwErrorIfInsuranceDoesNotExist(validatedPayload.id);
+    const existingInsurance = await insuranceValidation.throwErrorIfInsuranceDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
     const updatePayload = {};
 
     if (validatedPayload.vehicle && validatedPayload.vehicle !== String(existingInsurance?.vehicle?._id)) {
@@ -96,7 +96,7 @@ exports.updateInsurance = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.provider && validatedPayload.provider !== String(existingInsurance?.provider?._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.provider);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.provider, String(existingInsurance?.workspace?._id));
       updatePayload.provider = validatedPayload.provider;
     }
 
@@ -156,12 +156,12 @@ exports.updateInsurance = async (payload, attachmentPayload) => {
   }
 };
 
-exports.deleteInsurance = async (insuranceId) => {
-  joi.validate(insuranceId, joiSchema.getInsuranceById);
+exports.deleteInsurance = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getInsuranceById);
 
-  await insuranceValidation.throwErrorIfInsuranceDoesNotExist(insuranceId);
-  await attachmentService.deleteAttachmentsByResource(MODELS.INSURANCE, insuranceId);
-  await insuranceRepository.deleteInsuranceById(insuranceId);
+  await insuranceValidation.throwErrorIfInsuranceDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
+  await attachmentService.deleteAttachmentsByResource(MODELS.INSURANCE, validatedPayload.id);
+  await insuranceRepository.deleteInsuranceById(validatedPayload.id);
 
-  return { deletedId: insuranceId };
+  return { deletedId: validatedPayload.id };
 };

@@ -61,12 +61,12 @@ exports.createVehicle = async (payload, attachmentPayload) => {
     await Promise.all([
       workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace),
       vehicleValidation.throwErrorIfVehicleLicensePlateExists(validatedPayload.licensePlate),
-      picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.make),
-      picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.model),
-      picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.type),
-      picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.fuelType),
-      picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.transmission),
-      picklistValidation.throwErrorIfPicklistDoesNotExistInParentPicklist(validatedPayload.model, validatedPayload.make),
+      picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.make, validatedPayload.workspace),
+      picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.model, validatedPayload.workspace),
+      picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.type, validatedPayload.workspace),
+      picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.fuelType, validatedPayload.workspace),
+      picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.transmission, validatedPayload.workspace),
+      picklistValidation.throwErrorIfPicklistDoesNotExistInParentPicklistInContextOfWorkspace(validatedPayload.model, validatedPayload.make, validatedPayload.workspace),
     ]);
 
     if (validatedPayload.customer) {
@@ -74,7 +74,7 @@ exports.createVehicle = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.condition) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.condition);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.condition, validatedPayload.workspace);
     } else {
       const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.VEHICLE, "condition");
 
@@ -123,12 +123,12 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
     const updatePayload = {};
 
     if (validatedPayload.make && validatedPayload.make !== String(existingVehicle?.make._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.make);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.make, String(existingVehicle?.workspace?._id));
       updatePayload.make = validatedPayload.make;
     }
 
     if (validatedPayload.model && validatedPayload.model !== String(existingVehicle?.model._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.model);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.model, String(existingVehicle?.workspace?._id));
       updatePayload.model = validatedPayload.model;
     }
 
@@ -136,7 +136,7 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
       const updatedModel = validatedPayload.model || String(existingVehicle?.model._id);
       const updatedMake = validatedPayload.make || String(existingVehicle?.make._id);
 
-      await picklistValidation.throwErrorIfPicklistDoesNotExistInParentPicklist(updatedModel, updatedMake);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInParentPicklistInContextOfWorkspace(updatedModel, updatedMake, String(existingVehicle?.workspace?._id));
     }
 
     if (validatedPayload.year && validatedPayload.year !== existingVehicle.year) {
@@ -144,17 +144,17 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.type && validatedPayload.type !== String(existingVehicle?.type._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.type);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.type, String(existingVehicle?.workspace?._id));
       updatePayload.type = validatedPayload.type;
     }
 
     if (validatedPayload.fuelType && validatedPayload.fuelType !== String(existingVehicle?.fuelType._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.fuelType);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.fuelType, String(existingVehicle?.workspace?._id));
       updatePayload.fuelType = validatedPayload.fuelType;
     }
 
     if (validatedPayload.transmission && validatedPayload.transmission !== String(existingVehicle?.transmission._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.transmission);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.transmission, String(existingVehicle?.workspace?._id));
       updatePayload.transmission = validatedPayload.transmission;
     }
 
@@ -204,7 +204,7 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.condition && validatedPayload.condition !== String(existingVehicle?.condition._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.condition);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.condition, String(existingVehicle?.workspace?._id));
       updatePayload.condition = validatedPayload.condition;
     }
 

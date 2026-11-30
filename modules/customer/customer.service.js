@@ -50,6 +50,7 @@ exports.createCustomer = async (payload, attachmentPayload) => {
     const customer = await customerRepository.createCustomer(validatedPayload);
 
     const updatePayload = {};
+
     if (attachmentPayload?.avatar?.length) {
       await attachmentHelpers.buildAttachmentUpdate({
         update: updatePayload,
@@ -74,7 +75,7 @@ exports.updateCustomer = async (payload, attachmentPayload) => {
   try {
     const validatedPayload = joi.validate(payload, joiSchema.updateCustomer);
 
-    const existingCustomer = await customerValidation.throwErrorIfCustomerDoesNotExistInContextOfWorkspace(validatedPayload.id);
+    const existingCustomer = await customerValidation.throwErrorIfCustomerDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
     const updatePayload = {};
 
     if (validatedPayload.title && validatedPayload.title !== existingCustomer?.title) {
@@ -97,16 +98,17 @@ exports.updateCustomer = async (payload, attachmentPayload) => {
       updatePayload.isActive = validatedPayload.isActive;
     }
 
-    await attachmentHelpers.buildAttachmentUpdate({
-      update: updatePayload,
-      field: "avatar",
-      resource: MODELS.CUSTOMER,
-      resourceId: existingCustomer?._id,
-      removedIds: validatedPayload.removedAvatar,
-      files: attachmentPayload?.avatar,
-      uploadedBy: attachmentPayload?.uploadedBy,
-      existingIds: (existingCustomer?.avatar || []).map((attachment) => String(attachment._id)),
-    });
+    if (attachmentPayload?.avatar?.length) {
+      await attachmentHelpers.buildAttachmentUpdate({
+        update: updatePayload,
+        field: "avatar",
+        resource: MODELS.CUSTOMER,
+        resourceId: existingCustomer?._id,
+        removedIds: [existingCustomer.avatar?._id],
+        files: attachmentPayload?.avatar,
+        uploadedBy: attachmentPayload?.uploadedBy,
+      });
+    }
 
     if (!Object.keys(updatePayload).length) return existingCustomer;
 

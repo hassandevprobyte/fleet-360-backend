@@ -29,30 +29,34 @@ exports.getPicklistByParentPicklistId = async (parentPicklistId) => {
   return Picklist.findOne({ parentPicklist: parentPicklistId });
 };
 
-exports.getPicklistByIdAndParentPicklistId = async (picklistId, parentPicklistId) => {
-  return Picklist.findOne({ _id: picklistId, parentPicklist: parentPicklistId });
+exports.getPicklistByParentPicklistIdAndWorkspaceId = async (parentPicklistId, workspaceId) => {
+  return Picklist.findOne({ parentPicklist: parentPicklistId, workspace: workspaceId });
 };
 
-exports.getPicklistByIdAndContext = async (picklistId, workspace, resource, field, parentPicklist = null) => {
-  const filters = { _id: picklistId, workspace, resource, parentPicklist, ...(field && { field }) };
+exports.getPicklistByIdAndParentPicklistId = async (picklistId, parentPicklistId, workspaceId) => {
+  return Picklist.findOne({ _id: picklistId, parentPicklist: parentPicklistId, workspace: workspaceId });
+};
+
+exports.getPicklistByIdAndContext = async (picklistId, workspaceId, resource, field, parentPicklist = null) => {
+  const filters = { _id: picklistId, workspace: workspaceId, resource, parentPicklist, ...(field && { field }) };
 
   return Picklist.findOne(filters);
 };
 
-exports.getPicklistByValueInContext = (value, workspace, resource, field, parentPicklist = null) => {
-  return Picklist.findOne({ value, workspace, resource, field, parentPicklist });
+exports.getPicklistByValueInContext = (value, workspaceId, resource, field, parentPicklist = null) => {
+  return Picklist.findOne({ value, workspace: workspaceId, resource, field, parentPicklist });
 };
 
-exports.getPicklistByAcronymInContext = (acronym, workspace, resource, field, parentPicklist = null) => {
-  return Picklist.findOne({ acronym, workspace, resource, field, parentPicklist });
+exports.getPicklistByAcronymInContext = (acronym, workspaceId, resource, field, parentPicklist = null) => {
+  return Picklist.findOne({ acronym, workspace: workspaceId, resource, field, parentPicklist });
 };
 
-exports.getDefaultPicklistInContext = (workspace, resource, field, parentPicklist = null) => {
-  return Picklist.findOne({ workspace, resource, field, parentPicklist, isDefault: true });
+exports.getDefaultPicklistInContext = (workspaceId, resource, field, parentPicklist = null) => {
+  return Picklist.findOne({ workspace: workspaceId, resource, field, parentPicklist, isDefault: true });
 };
 
-exports.getPicklistsByIds = async (picklistIds) => {
-  return Picklist.find({ _id: { $in: picklistIds } });
+exports.getPicklistsByIdsAndWorkspaceId = async (picklistIds, workspaceId) => {
+  return Picklist.find({ _id: { $in: picklistIds }, workspace: workspaceId });
 };
 
 exports.createPicklist = async (payload) => {

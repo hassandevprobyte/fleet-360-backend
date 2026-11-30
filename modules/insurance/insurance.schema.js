@@ -3,7 +3,10 @@ const Joi = require("../../config/joi");
 // Constants
 const { STATUSES } = require("../../common/constants");
 
-exports.getInsuranceById = Joi.objectId().required();
+exports.getInsuranceById = Joi.object({
+  workspace: Joi.objectId().required(),
+  id: Joi.objectId().required(),
+});
 
 exports.baseSchema = Joi.object({
   workspace: Joi.objectId(),
@@ -30,4 +33,4 @@ exports.updateInsurance = exports.baseSchema
     id: Joi.objectId().required(),
     removedDocuments: Joi.array().items(Joi.objectId()).unique(),
   })
-  .fork(["workspace", "createdBy"], (schema) => schema.strip());
+  .fork(["createdBy"], (schema) => schema.strip());

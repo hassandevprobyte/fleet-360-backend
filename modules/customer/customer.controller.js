@@ -80,7 +80,6 @@ exports.updateCustomer = asyncHandler(async (req, res) => {
     phone: req.body.phone,
     address: req.body.address,
     isActive: req.body.isActive,
-    removedAvatar: req.body.removedAvatar,
   };
 
   const attachmentPayload = {

@@ -7,7 +7,9 @@ const picklistService = require("./picklist.service");
 // @route   GET /api/v1/picklists/all
 // @access  Private
 exports.getAllPicklists = asyncHandler(async (req, res) => {
-  const data = await picklistService.getAllPicklists(req.filters);
+  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
+
+  const data = await picklistService.getAllPicklists(filters);
 
   res.status(200).json(data);
 });
@@ -16,7 +18,9 @@ exports.getAllPicklists = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/picklists/category
 // @access  Private
 exports.getPicklistCategories = asyncHandler(async (req, res) => {
-  const data = await picklistService.getPicklistCategories(req.filters);
+  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
+
+  const data = await picklistService.getPicklistCategories(filters);
 
   res.status(200).json(data);
 });
@@ -26,7 +30,7 @@ exports.getPicklistCategories = asyncHandler(async (req, res) => {
 // @access  Private
 exports.getPicklistsWithPagination = asyncHandler(async (req, res) => {
   const payload = {
-    filters: req.filters,
+    filters: { ...req.filters, workspace: req.context?.workspace?._id },
     page: req.pagination.page,
     pageSize: req.pagination.pageSize,
     sort: req.pagination.sort,
@@ -41,7 +45,12 @@ exports.getPicklistsWithPagination = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/picklists/:id
 // @access  Private
 exports.getPicklistById = asyncHandler(async (req, res) => {
-  const data = await picklistService.getPicklistById(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await picklistService.getPicklistById(payload);
 
   res.status(200).json(data);
 });
@@ -51,7 +60,7 @@ exports.getPicklistById = asyncHandler(async (req, res) => {
 // @access  Private
 exports.createPicklist = asyncHandler(async (req, res) => {
   const payload = {
-    workspace: req?.context?.workspaceId,
+    workspace: req?.context?.workspace?._id,
     title: req.body.title,
     acronym: req.body.acronym,
     preserveTitleFormatting: req.body.preserveTitleFormatting,
@@ -75,6 +84,7 @@ exports.createPicklist = asyncHandler(async (req, res) => {
 // @access  Private
 exports.updatePicklist = asyncHandler(async (req, res) => {
   const payload = {
+    workspace: req?.context?.workspace?._id,
     id: req.params.id,
     title: req.body.title,
     acronym: req.body.acronym,
@@ -98,7 +108,12 @@ exports.updatePicklist = asyncHandler(async (req, res) => {
 // @route   DELETE /api/v1/picklists/:id
 // @access  Private
 exports.deletePicklist = asyncHandler(async (req, res) => {
-  const data = await picklistService.deletePicklist(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await picklistService.deletePicklist(payload);
 
   res.status(200).json(data);
 });

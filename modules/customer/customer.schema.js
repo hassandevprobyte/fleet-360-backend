@@ -13,18 +13,20 @@ exports.baseSchema = Joi.object({
   title: Joi.string().trim().lowercase(),
   email: Joi.string().email(),
   phone: Joi.string(),
-  address: Joi.array().items(
-    Joi.object({
-      addressLine1: Joi.string().trim().lowercase().required(),
-      addressLine2: Joi.string().trim().lowercase(),
-      city: Joi.string().trim().lowercase().required(),
-      state: Joi.string().trim().lowercase().required(),
-      zipCode: Joi.string().trim().required(),
-      type: Joi.string()
-        .valid(...Object.values(TYPES.CUSTOMER_ADDRESS))
-        .required(),
-    }),
-  ),
+  address: Joi.array()
+    .items(
+      Joi.object({
+        addressLine1: Joi.string().trim().lowercase().required(),
+        addressLine2: Joi.string().trim().lowercase(),
+        city: Joi.string().trim().lowercase().required(),
+        state: Joi.string().trim().lowercase().required(),
+        zipCode: Joi.string().trim().required(),
+        type: Joi.string()
+          .valid(...Object.values(TYPES.CUSTOMER_ADDRESS))
+          .required(),
+      }),
+    )
+    .max(3),
   isActive: Joi.boolean(),
   createdBy: Joi.objectId(),
 });
@@ -34,6 +36,5 @@ exports.createCustomer = exports.baseSchema.fork(["workspace", "title", "created
 exports.updateCustomer = exports.baseSchema
   .append({
     id: Joi.objectId().required(),
-    removedAvatar: Joi.objectId(),
   })
-  .fork(["workspace", "createdBy"], (schema) => schema.strip());
+  .fork(["createdBy"], (schema) => schema.strip());

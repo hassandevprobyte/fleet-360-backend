@@ -30,6 +30,10 @@ exports.getMaintenanceById = async (maintenanceId) => {
   return Maintenance.findById(maintenanceId).populate(POPULATION_PIPELINE).lean();
 };
 
+exports.getMaintenanceByIdAndWorkspaceId = async (maintenanceId, workspaceId) => {
+  return Maintenance.findOne({ _id: maintenanceId, workspace: workspaceId }).populate(POPULATION_PIPELINE).lean();
+};
+
 exports.getMaintenanceByVehicleId = async (vehicleId) => {
   return Maintenance.findOne({ vehicle: vehicleId }).populate(POPULATION_PIPELINE).lean();
 };

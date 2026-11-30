@@ -7,17 +7,7 @@ const picklistRepository = require("./picklist.repository");
 // Constants
 const { MESSAGE: message } = require("../../common/constants");
 
-exports.throwErrorIfPicklistDoesNotExist = async (picklistId) => {
-  const picklist = await picklistRepository.getPicklistById(picklistId);
-
-  if (!picklist) {
-    throw Boom.notFound(message.error.picklist.notFound);
-  }
-
-  return picklist;
-};
-
-exports.throwErrorIfPicklistWorkspaceDoesNotExist = async (picklistId, workspaceId) => {
+exports.throwErrorIfPicklistDoesNotExistInContextOfWorkspace = async (picklistId, workspaceId) => {
   const picklist = await picklistRepository.getPicklistByIdAndWorkspaceId(picklistId, workspaceId);
 
   if (!picklist) {
@@ -27,8 +17,8 @@ exports.throwErrorIfPicklistWorkspaceDoesNotExist = async (picklistId, workspace
   return picklist;
 };
 
-exports.throwErrorIfPicklistDoesNotExistInParentPicklist = async (picklistId, parentPicklistId) => {
-  const picklist = await picklistRepository.getPicklistByIdAndParentPicklistId(picklistId, parentPicklistId);
+exports.throwErrorIfPicklistDoesNotExistInParentPicklistInContextOfWorkspace = async (picklistId, parentPicklistId, workspaceId) => {
+  const picklist = await picklistRepository.getPicklistByIdAndParentPicklistId(picklistId, parentPicklistId, workspaceId);
 
   if (!picklist) {
     throw Boom.notFound(message.error.picklist.notFound);
@@ -37,9 +27,8 @@ exports.throwErrorIfPicklistDoesNotExistInParentPicklist = async (picklistId, pa
   return picklist;
 };
 
-exports.throwErrorIfPicklistDoesNotExistInContext = async (picklistId, workspace, resource, field, parentPicklist) => {
-  const picklist = await picklistRepository.getPicklistByIdAndContext(picklistId, workspace, resource, field, parentPicklist);
-  console.log("1 Context => ", picklist);
+exports.throwErrorIfPicklistDoesNotExistInContext = async (picklistId, workspaceId, resource, field, parentPicklist) => {
+  const picklist = await picklistRepository.getPicklistByIdAndContext(picklistId, workspaceId, resource, field, parentPicklist);
 
   if (!picklist) {
     throw Boom.notFound(message.error.picklist.invalidContext);
@@ -48,10 +37,10 @@ exports.throwErrorIfPicklistDoesNotExistInContext = async (picklistId, workspace
   return picklist;
 };
 
-exports.throwErrorIfAnyPicklistDoesNotExist = async (picklistIds = []) => {
+exports.throwErrorIfAnyPicklistDoesNotExistInContextOfWorkspace = async (picklistIds = [], workspaceId) => {
   if (!Array.isArray(picklistIds) || picklistIds.length === 0) return [];
 
-  const picklists = await picklistRepository.getPicklistsByIds(picklistIds);
+  const picklists = await picklistRepository.getPicklistsByIds(picklistIds, workspaceId);
 
   if (picklists.length !== picklistIds.length) {
     throw Boom.notFound(message.error.picklist.notFound);
@@ -60,24 +49,24 @@ exports.throwErrorIfAnyPicklistDoesNotExist = async (picklistIds = []) => {
   return picklists;
 };
 
-exports.throwErrorIfPicklistValueExistsInContext = async (value, workspace, resource, field, parentPicklist) => {
-  const exists = await picklistRepository.getPicklistByValueInContext(value, workspace, resource, field, parentPicklist);
+exports.throwErrorIfPicklistValueExistsInContext = async (value, workspaceId, resource, field, parentPicklist) => {
+  const exists = await picklistRepository.getPicklistByValueInContext(value, workspaceId, resource, field, parentPicklist);
 
   if (exists) {
     throw Boom.conflict(message.error.picklist.titleExists);
   }
 };
 
-exports.throwErrorIfPicklistAcronymExistsInContext = async (acronym, workspace, resource, field, parentPicklist) => {
-  const exists = await picklistRepository.getPicklistByAcronymInContext(acronym, workspace, resource, field, parentPicklist);
+exports.throwErrorIfPicklistAcronymExistsInContext = async (acronym, workspaceId, resource, field, parentPicklist) => {
+  const exists = await picklistRepository.getPicklistByAcronymInContext(acronym, workspaceId, resource, field, parentPicklist);
 
   if (exists) {
     throw Boom.conflict(message.error.picklist.acronymExists);
   }
 };
 
-exports.throwErrorIfDefaultPicklistDoesNotExistInContext = async (resource, field, parentPicklist, workspace) => {
-  const picklist = await picklistRepository.getDefaultPicklistInContext(workspace, resource, field, parentPicklist);
+exports.throwErrorIfDefaultPicklistDoesNotExistInContext = async (workspaceId, resource, field, parentPicklist) => {
+  const picklist = await picklistRepository.getDefaultPicklistInContext(workspaceId, resource, field, parentPicklist);
 
   if (!picklist) {
     throw Boom.notFound(message.error.picklist.defaultNotExists);
@@ -85,6 +74,7 @@ exports.throwErrorIfDefaultPicklistDoesNotExistInContext = async (resource, fiel
 
   return picklist;
 };
+
 exports.throwErrorIfResourceOrFieldIsInvalid = (resource, field) => {
   const Model = mongoose.models[resource];
 
@@ -97,8 +87,8 @@ exports.throwErrorIfResourceOrFieldIsInvalid = (resource, field) => {
   }
 };
 
-exports.throwErrorIfPicklistIsAssignedOnResource = async (picklistId) => {
-  const picklist = await picklistRepository.getPicklistById(picklistId);
+exports.throwErrorIfPicklistIsAssignedOnResourceInContextOfWorkspace = async (picklistId, workspaceId) => {
+  const picklist = await picklistRepository.getPicklistByIdAndWorkspaceId(picklistId, workspaceId);
 
   const Model = mongoose.models[picklist.resource];
 
@@ -117,16 +107,16 @@ exports.throwErrorIfPicklistIsAssignedOnResource = async (picklistId) => {
   }
 };
 
-exports.throwErrorIfDefaultPicklistIsBeingDeleted = async (picklistId) => {
-  const picklist = await picklistRepository.getPicklistById(picklistId);
+exports.throwErrorIfDefaultPicklistIsBeingDeletedInContextOfWorkspace = async (picklistId, workspaceId) => {
+  const picklist = await picklistRepository.getPicklistByIdAndWorkspaceId(picklistId, workspaceId);
 
   if (picklist.isDefault) {
     throw Boom.conflict(message.error.picklist.defaultCannotBeDeleted);
   }
 };
 
-exports.throwErrorIfParentPicklistIsBeingDeleted = async (picklistId) => {
-  const isAssigned = await picklistRepository.getPicklistByParentPicklistId(picklistId);
+exports.throwErrorIfParentPicklistIsBeingDeletedInContextOfWorkspace = async (picklistId, workspaceId) => {
+  const isAssigned = await picklistRepository.getPicklistByParentPicklistIdAndWorkspaceId(picklistId, workspaceId);
 
   if (isAssigned) {
     throw Boom.conflict(message.error.picklist.assignedOnResource("picklist"));

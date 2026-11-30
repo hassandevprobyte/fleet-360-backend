@@ -18,6 +18,10 @@ exports.getInsuranceById = async (insuranceId) => {
   return Insurance.findById(insuranceId).populate(POPULATION_PIPELINE).lean();
 };
 
+exports.getInsuranceByIdAndWorkspaceId = async (insuranceId, workspaceId) => {
+  return Insurance.findOne({ _id: insuranceId, workspace: workspaceId }).populate(POPULATION_PIPELINE).lean();
+};
+
 exports.getInsuranceByVehicleId = async (vehicleId) => {
   return Insurance.findOne({ vehicle: vehicleId }).populate(POPULATION_PIPELINE).lean();
 };

@@ -7,7 +7,9 @@ const insuranceService = require("./insurance.service");
 // @route   GET /api/v1/insurance/all
 // @access  Private
 exports.getAllInsurance = asyncHandler(async (req, res) => {
-  const data = await insuranceService.getAllInsurance(req.filters);
+  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
+
+  const data = await insuranceService.getAllInsurance(filters);
 
   res.status(200).json(data);
 });
@@ -17,7 +19,7 @@ exports.getAllInsurance = asyncHandler(async (req, res) => {
 // @access  Private
 exports.getInsuranceWithPagination = asyncHandler(async (req, res) => {
   const payload = {
-    filters: req.filters,
+    filters: { ...req.filters, workspace: req.context?.workspace?._id },
     page: req.pagination.page,
     pageSize: req.pagination.pageSize,
     sort: req.pagination.sort,
@@ -32,7 +34,12 @@ exports.getInsuranceWithPagination = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/insurance/:id
 // @access  Private
 exports.getInsuranceById = asyncHandler(async (req, res) => {
-  const data = await insuranceService.getInsuranceById(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await insuranceService.getInsuranceById(payload);
 
   res.status(200).json(data);
 });
@@ -42,7 +49,7 @@ exports.getInsuranceById = asyncHandler(async (req, res) => {
 // @access  Private
 exports.createInsurance = asyncHandler(async (req, res) => {
   const insurancePayload = {
-    workspace: req.context?.workspaceId,
+    workspace: req.context?.workspace?._id,
     vehicle: req.body.vehicle,
     policyNumber: req.body.policyNumber,
     provider: req.body.provider,
@@ -72,6 +79,7 @@ exports.createInsurance = asyncHandler(async (req, res) => {
 // @access  Private
 exports.updateInsurance = asyncHandler(async (req, res) => {
   const payload = {
+    workspace: req.context?.workspace?._id,
     id: req.params.id,
     vehicle: req.body.vehicle,
     policyNumber: req.body.policyNumber,
@@ -101,7 +109,12 @@ exports.updateInsurance = asyncHandler(async (req, res) => {
 // @route   DELETE /api/v1/insurance/:id
 // @access  Private
 exports.deleteInsurance = asyncHandler(async (req, res) => {
-  const data = await insuranceService.deleteInsurance(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await insuranceService.deleteInsurance(payload);
 
   res.status(200).json(data);
 });

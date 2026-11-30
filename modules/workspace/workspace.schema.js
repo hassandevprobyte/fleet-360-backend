@@ -35,7 +35,7 @@ exports.baseSchema = Joi.object({
 });
 
 exports.createWorkspace = exports.baseSchema
-  .fork(["user", "settings.depreciation.method", "settings.depreciation.rate", "settings.depreciation.units"], (field) => field.required())
+  .fork(["user"], (field) => field.required())
   .fork("title", (schema) => schema.default("untitled"))
   .fork("settings.timezone", (schema) => schema.default(TIMEZONE.UTC))
   .fork("settings.currency", (schema) => schema.default(CURRENCY.USD))

@@ -3,7 +3,10 @@ const Joi = require("../../config/joi");
 // Constants
 const { COLORS, MODELS } = require("../../common/constants");
 
-exports.getPicklistById = Joi.objectId().required();
+exports.getPicklistById = Joi.object({
+  workspace: Joi.objectId().required(),
+  id: Joi.objectId().required(),
+});
 
 exports.baseSchema = Joi.object({
   workspace: Joi.objectId(),
@@ -28,7 +31,7 @@ exports.baseSchema = Joi.object({
 });
 
 exports.createPicklist = exports.baseSchema
-  .fork(["title", "resource", "field"], (schema) => schema.required())
+  .fork(["workspace", "title", "resource", "field"], (schema) => schema.required())
   .fork(["preserveTitleFormatting", "isDefault"], (schema) => schema.default(false))
   .fork("color", (schema) => schema.default(COLORS.GRAY))
   .fork("order", (schema) => schema.default(0))

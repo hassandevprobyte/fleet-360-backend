@@ -54,7 +54,7 @@ exports.createTaxation = async (payload, attachmentPayload) => {
     await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, validatedPayload.workspace);
 
     if (validatedPayload.jurisdiction) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.jurisdiction);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.jurisdiction, validatedPayload.workspace);
     }
 
     validatedPayload.startDate = startOfYear(validatedPayload.startDate);
@@ -95,7 +95,7 @@ exports.updateTaxation = async (payload, attachmentPayload) => {
     const updatePayload = {};
 
     if (validatedPayload.vehicle && validatedPayload.vehicle !== String(existingTaxation?.vehicle._id)) {
-      await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, existingTaxation?.workspace?._id);
+      await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, String(existingTaxation?.workspace?._id));
 
       updatePayload.vehicle = validatedPayload.vehicle;
     }
@@ -105,7 +105,7 @@ exports.updateTaxation = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.jurisdiction && validatedPayload.jurisdiction !== String(existingTaxation?.jurisdiction._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.jurisdiction);
+      await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.jurisdiction, String(existingTaxation?.workspace?._id));
 
       updatePayload.jurisdiction = validatedPayload.jurisdiction;
     }

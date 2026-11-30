@@ -6,8 +6,8 @@ const maintenanceRepository = require("./maintenance.repository");
 // Constants
 const { MESSAGE: message } = require("../../common/constants");
 
-exports.throwErrorIfMaintenanceDoesNotExist = async (maintenanceId) => {
-  const maintenance = await maintenanceRepository.getMaintenanceById(maintenanceId);
+exports.throwErrorIfMaintenanceDoesNotExistInContextOfWorkspace = async (maintenanceId, workspaceId) => {
+  const maintenance = await maintenanceRepository.getMaintenanceByIdAndWorkspaceId(maintenanceId, workspaceId);
 
   if (!maintenance) {
     throw Boom.notFound(message.error.maintenance.notFound);
