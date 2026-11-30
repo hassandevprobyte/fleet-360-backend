@@ -41,37 +41,37 @@ exports.signup = async (payload) => {
   const user = await userService.createUser(validatedPayload);
   await workspaceService.createWorkspace({ user: user._id });
 
-  const otp = await otpService.createOtp({ key: `${user._id}:otp` });
+  // const otp = await otpService.createOtp({ key: `${user._id}:otp` });
 
-  const smtp = {
-    host: env.SMTP.HOST,
-    port: env.SMTP.PORT,
-    user: env.SMTP.USER,
-    pass: env.SMTP.PASSWORD,
-  };
+  // const smtp = {
+  //   host: env.SMTP.HOST,
+  //   port: env.SMTP.PORT,
+  //   user: env.SMTP.USER,
+  //   pass: env.SMTP.PASSWORD,
+  // };
 
-  const emailMessage = {
-    to: user.email,
-    from: smtp.user,
-    subject: "Email Verification",
-    html: `<p>Dear ${user.name},</p>
-           <p>Thank you for signing up. Please use the following OTP to verify your email address:</p>
-           <h2>${otp}</h2>
-           <p>Best regards,<br>Fleet 360 Team</p>`,
-    cc: [],
-    bcc: [],
-    priority: "high",
-    headers: {
-      Importance: "high",
-      Priority: "urgent",
-      "X-Priority": "1",
-      "X-MSMail-Priority": "High",
-    },
-    messageId: `<${Date.now()}-${user._id}-@${smtp.host}>`,
-    date: new Date(),
-  };
+  // const emailMessage = {
+  //   to: user.email,
+  //   from: smtp.user,
+  //   subject: "Email Verification",
+  //   html: `<p>Dear ${user.name},</p>
+  //          <p>Thank you for signing up. Please use the following OTP to verify your email address:</p>
+  //          <h2>${otp}</h2>
+  //          <p>Best regards,<br>Fleet 360 Team</p>`,
+  //   cc: [],
+  //   bcc: [],
+  //   priority: "high",
+  //   headers: {
+  //     Importance: "high",
+  //     Priority: "urgent",
+  //     "X-Priority": "1",
+  //     "X-MSMail-Priority": "High",
+  //   },
+  //   messageId: `<${Date.now()}-${user._id}-@${smtp.host}>`,
+  //   date: new Date(),
+  // };
 
-  await emailHelpers.sendMail(emailMessage, smtp);
+  // await emailHelpers.sendMail(emailMessage, smtp);
 
   // Tokens
   const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: env.JWT.ACCESS_TOKEN_EXPIRES_IN })}`;

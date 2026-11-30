@@ -1,6 +1,17 @@
 const Vehicle = require("./vehicle.model");
 
-const POPULATION_PIPELINE = [{ path: "make" }, { path: "model" }, { path: "type" }, { path: "fuelType" }, { path: "transmission" }, { path: "status" }, { path: "condition" }];
+const POPULATION_PIPELINE = [
+  { path: "make" },
+  { path: "model" },
+  { path: "type" },
+  { path: "fuelType" },
+  { path: "transmission" },
+  { path: "customer" },
+  { path: "status" },
+  { path: "condition" },
+  { path: "images" },
+  { path: "documents" },
+];
 
 exports.getAllVehicles = async (filters) => {
   return Vehicle.find(filters).sort({ createdAt: -1 }).populate(POPULATION_PIPELINE).lean();

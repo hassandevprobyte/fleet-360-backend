@@ -47,7 +47,7 @@ exports.createWorkspace = async (payload) => {
 
   const workspace = await workspaceRepository.createWorkspace(validatedPayload);
 
-  await picklistRepository.createDefaultPicklists(workspace._id);
+  // await picklistRepository.createDefaultPicklists(workspace._id);
 
   return workspace;
 };

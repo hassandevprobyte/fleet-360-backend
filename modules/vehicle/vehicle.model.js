@@ -4,8 +4,11 @@ const mongoose = require("mongoose");
 const { MODELS, STATUSES } = require("../../common/constants");
 
 const userSchema = {
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
+  _id: false,
+  title: {
+    type: String,
+    trim: true,
+    lowercase: true,
   },
   licenseNumber: {
     type: String,
@@ -13,7 +16,6 @@ const userSchema = {
   licenseExpiry: {
     type: Date,
   },
-  _id: false,
 };
 
 const schema = new mongoose.Schema(
@@ -125,12 +127,20 @@ const schema = new mongoose.Schema(
       ref: MODELS.USER,
       required: [true, "created by is required"],
     },
-    images: {
-      type: [String],
-    },
-    documents: {
-      type: [String],
-    },
+    images: [
+      {
+        _id: false,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: MODELS.ATTACHMENT,
+      },
+    ],
+    documents: [
+      {
+        _id: false,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: MODELS.ATTACHMENT,
+      },
+    ],
   },
   { timestamps: true },
 );

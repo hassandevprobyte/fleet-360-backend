@@ -13,6 +13,7 @@ const joi = require("../../config/joi");
 const joiSchema = require("./vehicle.schema");
 const vehicleValidation = require("./vehicle.validation");
 const picklistValidation = require("../picklist/picklist.validation");
+const customerValidation = require("../customer/customer.validation");
 const workspaceValidation = require("../workspace/workspace.validation");
 
 // Jobs
@@ -29,7 +30,7 @@ const validators = require("../../common/validators");
 const removeUploadedFiles = require("../../common/utils/removeUploadedFiles");
 
 // Constants
-const { MODELS, QUEUES, WORKERS } = require("../../common/constants");
+const { CURRENCY, MODELS, QUEUES, WORKERS, LOCALES } = require("../../common/constants");
 
 exports.getAllVehicles = async (filters) => {
   return vehicleRepository.getAllVehicles(filters);
@@ -40,19 +41,16 @@ exports.getVehiclesWithPagination = async (payload) => {
   const offset = (page - 1) * pageSize;
 
   const [vehicles, totalCount] = await Promise.all([vehicleRepository.getVehiclesWithPagination(filters, offset, pageSize, sort), vehicleRepository.getVehiclesCount(filters)]);
-  // const transformedVehicles = await attachmentHelpers.attachAttachmentsToDocuments(vehicles);
 
   const meta = { totalCount, totalPages: Math.ceil(totalCount / pageSize), page, pageSize };
 
   return { data: vehicles, meta };
 };
 
-exports.getVehicleById = async (vehicleId) => {
-  joi.validate(vehicleId, joiSchema.getVehicleById);
+exports.getVehicleById = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getVehicleById);
 
-  const vehicle = await vehicleValidation.throwErrorIfVehicleDoesNotExist(vehicleId);
-
-  return attachmentHelpers.attachAttachmentsToDocuments(vehicle);
+  return vehicleValidation.throwErrorIfVehicleDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
 };
 
 exports.createVehicle = async (payload, attachmentPayload) => {
@@ -68,9 +66,12 @@ exports.createVehicle = async (payload, attachmentPayload) => {
       picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.type),
       picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.fuelType),
       picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.transmission),
+      picklistValidation.throwErrorIfPicklistDoesNotExistInParentPicklist(validatedPayload.model, validatedPayload.make),
     ]);
 
-    await picklistValidation.throwErrorIfPicklistDoesNotExistInParentPicklist(validatedPayload.model, validatedPayload.make);
+    if (validatedPayload.customer) {
+      await customerValidation.throwErrorIfCustomerDoesNotExistInContextOfWorkspace(validatedPayload.customer, validatedPayload.workspace);
+    }
 
     if (validatedPayload.condition) {
       await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.condition);
@@ -80,13 +81,14 @@ exports.createVehicle = async (payload, attachmentPayload) => {
       validatedPayload.condition = condition._id;
     }
 
-    vehicleHelpers.validateVehicleStatus({ status: validatedPayload.status, driverDetails: validatedPayload.driverDetails });
+    // TODO: Make it perfect or better
+    vehicleHelpers.validateVehicleStatus({ status: validatedPayload.status, user: validatedPayload.user });
 
     const vehicle = await vehicleRepository.createVehicle(validatedPayload);
 
-    if (validatedPayload.isDepreciable) {
-      await queueJobs.enqueue(QUEUES.DEPRECIATION, WORKERS.DEPRECIATION, { depreciationId: depreciation._id });
-    }
+    // if (validatedPayload.isDepreciable) {
+    //   await queueJobs.enqueue(QUEUES.DEPRECIATION, WORKERS.DEPRECIATION, { depreciationId: depreciation._id });
+    // }
 
     const updatePayload = {};
     const attachmentTypes = ["documents", "images"];
@@ -117,7 +119,7 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
   try {
     const validatedPayload = joi.validate(payload, joiSchema.updateVehicle);
 
-    const existingVehicle = await vehicleValidation.throwErrorIfVehicleDoesNotExist(validatedPayload.id);
+    const existingVehicle = await vehicleValidation.throwErrorIfVehicleDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
     const updatePayload = {};
 
     if (validatedPayload.make && validatedPayload.make !== String(existingVehicle?.make._id)) {
@@ -154,6 +156,15 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
     if (validatedPayload.transmission && validatedPayload.transmission !== String(existingVehicle?.transmission._id)) {
       await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.transmission);
       updatePayload.transmission = validatedPayload.transmission;
+    }
+
+    if (validatedPayload.customer && validatedPayload.customer !== String(existingVehicle?.customer._id)) {
+      await customerValidation.throwErrorIfCustomerDoesNotExistInContextOfWorkspace(validatedPayload.customer, String(existingVehicle?.workspace?._id));
+      updatePayload.customer = validatedPayload.customer;
+    }
+
+    if (validatedPayload.user && !lodash.isEqual(validatedPayload.user, existingVehicle?.user)) {
+      updatePayload.user = validatedPayload.user;
     }
 
     if (validatedPayload.color && validatedPayload.color !== existingVehicle.color) {
@@ -199,10 +210,6 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
 
     if (validatedPayload.usefulLife && validatedPayload.usefulLife !== existingVehicle.usefulLife) {
       updatePayload.usefulLife = validatedPayload.usefulLife;
-    }
-
-    if (validatedPayload.driverDetails && !lodash.isEqual(validatedPayload.driverDetails, existingVehicle?.driverDetails)) {
-      updatePayload.driverDetails = validatedPayload.driverDetails;
     }
 
     if ((validatedPayload.assignedTo && validatedPayload.assignedTo, String(existingVehicle?.assignedTo))) {
@@ -257,35 +264,39 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
   }
 };
 
-exports.deleteVehicle = async (vehicleId) => {
-  joi.validate(vehicleId, joiSchema.getVehicleById);
+exports.deleteVehicle = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getVehicleById);
 
-  await vehicleValidation.throwErrorIfVehicleDoesNotExist(vehicleId);
+  await vehicleValidation.throwErrorIfVehicleDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
 
   await Promise.all([
-    attachmentService.deleteAttachmentsByResource(MODELS.VEHICLE, vehicleId),
-    depreciationRepository.deleteDepreciationByVehicleId(vehicleId),
-    maintenanceRepository.deleteMaintenanceByVehicleId(vehicleId),
+    attachmentService.deleteAttachmentsByResource(MODELS.VEHICLE, validatedPayload.id),
+    depreciationRepository.deleteDepreciationByVehicleId(validatedPayload.id),
+    maintenanceRepository.deleteMaintenanceByVehicleId(validatedPayload.id),
   ]);
 
-  await vehicleRepository.deleteVehicleById(vehicleId);
+  await vehicleRepository.deleteVehicleById(validatedPayload.id);
 
-  return { deletedId: vehicleId };
+  return { deletedId: validatedPayload.id };
 };
 
-exports.exportVehicles = async (filters, stream) => {
+exports.exportVehicle = async (filters, stream) => {
   const assets = await vehicleRepository.getAllVehicles(filters);
 
   const columns = [
     { header: "Purchase Date", key: "purchaseDate" },
-    { header: "User", key: "user" },
+    { header: "Workspace", key: "workspace" },
     { header: "Make", key: "make" },
     { header: "Model", key: "model" },
     { header: "Year", key: "year" },
     { header: "Type", key: "type" },
     { header: "Fuel Type", key: "fuelType" },
-    { header: "transmission", key: "transmission" },
-    { header: "color", key: "color" },
+    { header: "Transmission", key: "transmission" },
+    { header: "Customer", key: "customer" },
+    { header: "User", key: "user" },
+    { header: "License Number", key: "licenseNumber" },
+    { header: "License Expiry", key: "licenseExpiry" },
+    { header: "Color", key: "color" },
     { header: "Purchase Amount", key: "purchaseAmount" },
     { header: "License Plate", key: "licensePlate" },
     { header: "Status", key: "status" },
@@ -297,18 +308,26 @@ exports.exportVehicles = async (filters, stream) => {
 
   const rows = assets.map((vehicle) => ({
     purchaseDate: formatters.formatDate(vehicle.purchaseDate),
-    user: lodash.startCase(vehicle.driverDetails.user.name ?? ""),
+    workspace: lodash.startCase(vehicle.workspace?.title ?? ""),
     make: lodash.startCase(vehicle.make?.title ?? ""),
     model: lodash.startCase(vehicle.model?.title ?? ""),
     year: lodash.startCase(vehicle.year ?? ""),
     type: lodash.startCase(vehicle.type?.title ?? ""),
     fuelType: lodash.startCase(vehicle.fuelType?.title ?? ""),
     transmission: lodash.startCase(vehicle.transmission?.title ?? ""),
+    customer: lodash.startCase(vehicle?.customer?.title ?? ""),
+    username: lodash.startCase(vehicle?.user?.title ?? ""),
+    licenseNumber: lodash.startCase(vehicle?.user?.licenseNumber ?? ""),
+    licenseExpiry: lodash.startCase(vehicle?.user?.licenseExpiry ?? ""),
     color: lodash.startCase(vehicle.color ?? ""),
-    purchaseAmount: vehicle.purchaseAmount ? formatters.formatAmount(vehicle.purchaseAmount, "en-PK", { currency: "PKR" }) : null,
+    purchaseAmount: vehicle.purchaseAmount
+      ? formatters.formatAmount(vehicle.purchaseAmount, vehicle?.workspace?.settings?.locale || LOCALES.EN_US, { currency: vehicle?.workspace?.settings?.currency || CURRENCY.USD })
+      : null,
     licensePlate: lodash.startCase(vehicle.licensePlate ?? ""),
     status: lodash.startCase(vehicle.status ?? ""),
-    rent: vehicle.rent ? formatters.formatAmount(vehicle.rent, "en-PK", { currency: "PKR" }) : null,
+    rent: vehicle.rent
+      ? formatters.formatAmount(vehicle.rent, vehicle?.workspace?.settings?.locale || LOCALES.EN_US, { currency: vehicle?.workspace?.settings?.currency || CURRENCY.USD })
+      : null,
     initialOdometer: vehicle.initialOdometer ?? "-",
     currentOdometer: vehicle.currentOdometer ?? "-",
     condition: lodash.startCase(vehicle.condition?.title ?? ""),

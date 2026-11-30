@@ -4,7 +4,7 @@ const bcrypt = require("bcrypt");
 const User = require("../modules/user/user.model");
 
 // Constants
-const { PLATFORM_ROLES } = require("../common/constants");
+const { PERMISSIONS, PLATFORM_ROLES } = require("../common/constants");
 
 // Environment Variables
 const env = require("../config/env");
@@ -15,7 +15,7 @@ exports.seedSuperAdmin = async () => {
       { email: env.SUPER_ADMIN.EMAIL },
       {
         $set: {
-          permissions: [],
+          permissions: PERMISSIONS.SUPER_ADMIN,
         },
         $setOnInsert: {
           name: env.SUPER_ADMIN.NAME,
@@ -23,6 +23,8 @@ exports.seedSuperAdmin = async () => {
           password: await bcrypt.hash(env.SUPER_ADMIN.PASSWORD, 10),
           platformRole: PLATFORM_ROLES.SUPER_ADMIN,
           isActive: true,
+          isEmailVerified: true,
+          isVerifiedAt: new Date(),
         },
       },
       {

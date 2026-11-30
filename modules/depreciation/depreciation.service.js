@@ -72,7 +72,7 @@ exports.updateDepreciation = async (payload) => {
   const updatePayload = {};
 
   if (validatedPayload.vehicle && String(validatedPayload.vehicle) !== String(existingDepreciation.vehicle._id)) {
-    await vehicleValidation.throwErrorIfVehicleDoesNotExist(validatedPayload.vehicle, String(existingDepreciation?.workspace?._id));
+    await vehicleValidation.throwErrorIfVehicleDoesNotExistInContextOfWorkspace(validatedPayload.vehicle, String(existingDepreciation?.workspace?._id));
     updatePayload.vehicle = validatedPayload.vehicle;
   }
 
@@ -125,7 +125,7 @@ exports.deleteDepreciation = async (depreciationId) => {
 exports.deleteDepreciationByVehicleId = async (vehicleId) => {
   joi.validate(vehicleId, joiSchema.getDepreciationById);
 
-  await vehicleValidation.throwErrorIfVehicleDoesNotExist(vehicleId);
+  await vehicleValidation.throwErrorIfVehicleDoesNotExistInContextOfWorkspace(vehicleId);
 
   await depreciationRepository.deleteDepreciationByVehicleId(vehicleId);
 

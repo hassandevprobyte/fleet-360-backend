@@ -26,11 +26,11 @@ const buildStore = (prefix) => {
 
 const handler = (req, res) => {
   res.status(429).json({
-    message: "Too many requests. Please slow down.",
+    message: "Too many requests. Please try again later.",
   });
 };
 
-exports.createLimiter = ({ windowMs, max, prefix, keyGenerator, skip = false }) => {
+exports.createLimiter = ({ windowMs, max, prefix, keyGenerator, skip = () => false }) => {
   return rateLimit({
     windowMs,
     max,

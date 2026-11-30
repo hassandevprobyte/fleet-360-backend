@@ -35,6 +35,12 @@ const UserSchema = new mongoose.Schema(
         return this.platformRole === PLATFORM_ROLES.USER;
       },
     },
+    permissions: {
+      type: [String],
+      required: function () {
+        return Boolean(this.workspaceRole);
+      },
+    },
     status: {
       type: String,
       enum: Object.values(STATUSES.USER),

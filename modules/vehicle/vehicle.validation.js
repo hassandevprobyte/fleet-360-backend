@@ -6,8 +6,8 @@ const vehicleRepository = require("./vehicle.repository");
 // Constants
 const { MESSAGE: message } = require("../../common/constants");
 
-exports.throwErrorIfVehicleDoesNotExist = async (vehicleId) => {
-  const vehicle = await vehicleRepository.getVehicleById(vehicleId);
+exports.throwErrorIfVehicleDoesNotExistInContextOfWorkspace = async (vehicleId, workspaceId) => {
+  const vehicle = await vehicleRepository.getVehicleByIdAndWorkspaceId(vehicleId, workspaceId);
 
   if (!vehicle) {
     throw Boom.notFound(message.error.vehicle.notFound);

@@ -37,17 +37,14 @@ const settingSchema = {
     method: {
       type: String,
       enum: Object.values(DEPRECIATION.METHODS).map((method) => method.VALUE),
-      required: [true, "depreciation method is required"],
     },
     rate: {
       type: Number,
       min: 0,
-      required: [true, "depreciation rate is required"],
     },
     units: {
       type: Number,
       min: 0,
-      required: [true, "depreciation units is required"],
     },
   },
 };
@@ -85,10 +82,6 @@ const schema = new mongoose.Schema(
       enum: Object.values(STATUSES.WORKSPACE),
       default: STATUSES.WORKSPACE.ACTIVE,
     },
-    depreciation: {
-      type: String,
-      enum: Object.values(DEPRECIATION.METHODS).map((method) => method.VALUE),
-    },
     members: {
       type: [memberSchema],
       default: [],
@@ -99,7 +92,6 @@ const schema = new mongoose.Schema(
     },
     settings: {
       type: settingSchema,
-      default: () => ({}),
     },
   },
   { timestamps: true },

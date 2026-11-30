@@ -17,7 +17,7 @@ const upload = uploadMiddleware({
 
 router.route("/").get(vehicleController.getVehiclesWithPagination).post(upload, vehicleController.createVehicle);
 router.route("/all").get(vehicleController.getAllVehicles);
-router.route("/export").get(vehicleController.exportVehicles);
+router.route("/export").get(vehicleController.exportVehicle);
 router.route("/:id").get(vehicleController.getVehicleById).patch(upload, vehicleController.updateVehicle).delete(vehicleController.deleteVehicle);
 
 module.exports = router;

@@ -7,7 +7,9 @@ const vehicleService = require("./vehicle.service");
 // @route   GET /api/v1/vehicles/all
 // @access  Private
 exports.getAllVehicles = asyncHandler(async (req, res) => {
-  const data = await vehicleService.getAllVehicles(req.filters);
+  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
+
+  const data = await vehicleService.getAllVehicles(filters);
 
   res.status(200).json(data);
 });
@@ -17,7 +19,7 @@ exports.getAllVehicles = asyncHandler(async (req, res) => {
 // @access  Private
 exports.getVehiclesWithPagination = asyncHandler(async (req, res) => {
   const payload = {
-    filters: req.filters,
+    filters: { ...req.filters, workspace: req.context?.workspace?._id },
     page: req.pagination.page,
     pageSize: req.pagination.pageSize,
     sort: req.pagination.sort,
@@ -32,7 +34,12 @@ exports.getVehiclesWithPagination = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/vehicles/:id
 // @access  Private
 exports.getVehicleById = asyncHandler(async (req, res) => {
-  const data = await vehicleService.getVehicleById(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await vehicleService.getVehicleById(payload);
 
   res.status(200).json(data);
 });
@@ -42,13 +49,15 @@ exports.getVehicleById = asyncHandler(async (req, res) => {
 // @access  Private
 exports.createVehicle = asyncHandler(async (req, res) => {
   const vehiclePayload = {
-    workspace: req.context?.workspaceId,
+    workspace: req.context?.workspace?._id,
     make: req.body.make,
     model: req.body.model,
     year: req.body.year,
     type: req.body.type,
     fuelType: req.body.fuelType,
     transmission: req.body.transmission,
+    customer: req.body.customer,
+    user: req.body.user,
     color: req.body.color,
     licensePlate: req.body.licensePlate,
     purchaseAmount: req.body.purchaseAmount,
@@ -58,7 +67,6 @@ exports.createVehicle = asyncHandler(async (req, res) => {
     status: req.body.status,
     condition: req.body.condition,
     usefulLife: req.body.usefulLife,
-    driverDetails: req.body.driverDetails,
     // assignedBy: req.context?.user._id,
     assignedOn: req.body.assignedOn,
     inspector: req.body.inspector,
@@ -82,6 +90,7 @@ exports.createVehicle = asyncHandler(async (req, res) => {
 // @access  Private
 exports.updateVehicle = asyncHandler(async (req, res) => {
   const payload = {
+    workspace: req.context?.workspace?._id,
     id: req.params.id,
     make: req.body.make,
     model: req.body.model,
@@ -89,6 +98,8 @@ exports.updateVehicle = asyncHandler(async (req, res) => {
     type: req.body.type,
     fuelType: req.body.fuelType,
     transmission: req.body.transmission,
+    customer: req.body.customer,
+    user: req.body.user,
     color: req.body.color,
     licensePlate: req.body.licensePlate,
     purchaseAmount: req.body.purchaseAmount,
@@ -98,7 +109,6 @@ exports.updateVehicle = asyncHandler(async (req, res) => {
     status: req.body.status,
     condition: req.body.condition,
     usefulLife: req.body.usefulLife,
-    driverDetails: req.body.driverDetails,
     // assignedBy: req.context?.user._id,
     assignedOn: req.body.assignedOn,
     inspector: req.body.inspector,
@@ -122,7 +132,12 @@ exports.updateVehicle = asyncHandler(async (req, res) => {
 // @route   DELETE /api/v1/vehicles/:id
 // @access  Private
 exports.deleteVehicle = asyncHandler(async (req, res) => {
-  const data = await vehicleService.deleteVehicle(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await vehicleService.deleteVehicle(payload);
 
   res.status(200).json(data);
 });
@@ -130,12 +145,12 @@ exports.deleteVehicle = asyncHandler(async (req, res) => {
 // @desc    Export Vehicle
 // @route   GET /api/v1/vehicles/export
 // @access  Private
-exports.exportVehicles = asyncHandler(async (req, res) => {
-  const filters = req.filters;
+exports.exportVehicle = asyncHandler(async (req, res) => {
+  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
 
   res.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   res.setHeader("Content-Disposition", `attachment; filename=vehicles_${Date.now()}.xlsx`);
 
-  await vehicleService.exportVehicles(filters, res);
+  await vehicleService.exportVehicle(filters, res);
 });
