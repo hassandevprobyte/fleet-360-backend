@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 // Constants
-const { COLORS, CURRENCY, DEPRECIATION, MODELS, STATUSES, TIMEZONE } = require("../../common/constants");
+const { COLORS, CURRENCY, DEPRECIATION, LOCALES, MODELS, STATUSES, TIMEZONE } = require("../../common/constants");
 
 const memberSchema = {
   _id: false,
@@ -27,6 +27,28 @@ const settingSchema = {
     type: String,
     enum: Object.values(CURRENCY),
     default: CURRENCY.USD,
+  },
+  locale: {
+    type: String,
+    enum: Object.values(LOCALES),
+    default: LOCALES.EN_US,
+  },
+  depreciation: {
+    method: {
+      type: String,
+      enum: Object.values(DEPRECIATION.METHODS).map((method) => method.VALUE),
+      required: [true, "depreciation method is required"],
+    },
+    rate: {
+      type: Number,
+      min: 0,
+      required: [true, "depreciation rate is required"],
+    },
+    units: {
+      type: Number,
+      min: 0,
+      required: [true, "depreciation units is required"],
+    },
   },
 };
 

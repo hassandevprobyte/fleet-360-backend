@@ -5,10 +5,20 @@ const mongoose = require("mongoose");
 const picklistRepository = require("./picklist.repository");
 
 // Constants
-const { MESSAGE: message, SCOPE, CONFIG } = require("../../common/constants");
+const { MESSAGE: message } = require("../../common/constants");
 
 exports.throwErrorIfPicklistDoesNotExist = async (picklistId) => {
   const picklist = await picklistRepository.getPicklistById(picklistId);
+
+  if (!picklist) {
+    throw Boom.notFound(message.error.picklist.notFound);
+  }
+
+  return picklist;
+};
+
+exports.throwErrorIfPicklistWorkspaceDoesNotExist = async (picklistId, workspaceId) => {
+  const picklist = await picklistRepository.getPicklistByIdAndWorkspaceId(picklistId, workspaceId);
 
   if (!picklist) {
     throw Boom.notFound(message.error.picklist.notFound);
@@ -27,8 +37,9 @@ exports.throwErrorIfPicklistDoesNotExistInParentPicklist = async (picklistId, pa
   return picklist;
 };
 
-exports.throwErrorIfPicklistDoesNotExistInContext = async (picklistId, scope, resource, field, parentPicklist) => {
-  const picklist = await picklistRepository.getPicklistByIdAndContext(picklistId, scope, resource, field, parentPicklist);
+exports.throwErrorIfPicklistDoesNotExistInContext = async (picklistId, workspace, resource, field, parentPicklist) => {
+  const picklist = await picklistRepository.getPicklistByIdAndContext(picklistId, workspace, resource, field, parentPicklist);
+  console.log("1 Context => ", picklist);
 
   if (!picklist) {
     throw Boom.notFound(message.error.picklist.invalidContext);
@@ -49,24 +60,24 @@ exports.throwErrorIfAnyPicklistDoesNotExist = async (picklistIds = []) => {
   return picklists;
 };
 
-exports.throwErrorIfPicklistValueExistsInContext = async (value, scope, resource, field, parentPicklist) => {
-  const exists = await picklistRepository.getPicklistByValueInContext(value, scope, resource, field, parentPicklist);
+exports.throwErrorIfPicklistValueExistsInContext = async (value, workspace, resource, field, parentPicklist) => {
+  const exists = await picklistRepository.getPicklistByValueInContext(value, workspace, resource, field, parentPicklist);
 
   if (exists) {
     throw Boom.conflict(message.error.picklist.titleExists);
   }
 };
 
-exports.throwErrorIfPicklistAcronymExistsInContext = async (acronym, scope, resource, field, parentPicklist) => {
-  const exists = await picklistRepository.getPicklistByAcronymInContext(acronym, scope, resource, field, parentPicklist);
+exports.throwErrorIfPicklistAcronymExistsInContext = async (acronym, workspace, resource, field, parentPicklist) => {
+  const exists = await picklistRepository.getPicklistByAcronymInContext(acronym, workspace, resource, field, parentPicklist);
 
   if (exists) {
     throw Boom.conflict(message.error.picklist.acronymExists);
   }
 };
 
-exports.throwErrorIfDefaultPicklistDoesNotExistInContext = async (resource, field, parentPicklist, scope) => {
-  const picklist = await picklistRepository.getDefaultPicklistInContext(scope, resource, field, parentPicklist);
+exports.throwErrorIfDefaultPicklistDoesNotExistInContext = async (resource, field, parentPicklist, workspace) => {
+  const picklist = await picklistRepository.getDefaultPicklistInContext(workspace, resource, field, parentPicklist);
 
   if (!picklist) {
     throw Boom.notFound(message.error.picklist.defaultNotExists);
@@ -74,17 +85,7 @@ exports.throwErrorIfDefaultPicklistDoesNotExistInContext = async (resource, fiel
 
   return picklist;
 };
-exports.throwErrorIfResourceOrFieldIsInvalid = (scope, resource, field) => {
-  if (scope === SCOPE.GLOBAL) {
-    const allowedFields = CONFIG[SCOPE.GLOBAL].allowedFields;
-
-    if (!allowedFields.includes(field)) {
-      throw Boom.conflict(message.error.picklist.invalidField(field));
-    }
-
-    return;
-  }
-
+exports.throwErrorIfResourceOrFieldIsInvalid = (resource, field) => {
   const Model = mongoose.models[resource];
 
   if (!Model) {
@@ -98,8 +99,6 @@ exports.throwErrorIfResourceOrFieldIsInvalid = (scope, resource, field) => {
 
 exports.throwErrorIfPicklistIsAssignedOnResource = async (picklistId) => {
   const picklist = await picklistRepository.getPicklistById(picklistId);
-
-  if (picklist.scope === SCOPE.GLOBAL) return;
 
   const Model = mongoose.models[picklist.resource];
 

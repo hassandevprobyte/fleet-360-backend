@@ -15,6 +15,9 @@ const vehicleValidation = require("./vehicle.validation");
 const picklistValidation = require("../picklist/picklist.validation");
 const workspaceValidation = require("../workspace/workspace.validation");
 
+// Jobs
+const queueJobs = require("../../jobs/queues");
+
 // Helpers
 const attachmentHelpers = require("../attachment/attachment.helper");
 const vehicleHelpers = require("./vehicle.helper");
@@ -26,7 +29,7 @@ const validators = require("../../common/validators");
 const removeUploadedFiles = require("../../common/utils/removeUploadedFiles");
 
 // Constants
-const { MODELS } = require("../../common/constants");
+const { MODELS, QUEUES, WORKERS } = require("../../common/constants");
 
 exports.getAllVehicles = async (filters) => {
   return vehicleRepository.getAllVehicles(filters);
@@ -80,6 +83,10 @@ exports.createVehicle = async (payload, attachmentPayload) => {
     vehicleHelpers.validateVehicleStatus({ status: validatedPayload.status, driverDetails: validatedPayload.driverDetails });
 
     const vehicle = await vehicleRepository.createVehicle(validatedPayload);
+
+    if (validatedPayload.isDepreciable) {
+      await queueJobs.enqueue(QUEUES.DEPRECIATION, WORKERS.DEPRECIATION, { depreciationId: depreciation._id });
+    }
 
     const updatePayload = {};
     const attachmentTypes = ["documents", "images"];
@@ -149,15 +156,6 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
       updatePayload.transmission = validatedPayload.transmission;
     }
 
-    if (validatedPayload.status && validatedPayload.status !== existingVehicle?.status) {
-      updatePayload.status = validatedPayload.status;
-    }
-
-    if (validatedPayload.condition && validatedPayload.condition !== String(existingVehicle?.condition._id)) {
-      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.condition);
-      updatePayload.condition = validatedPayload.condition;
-    }
-
     if (validatedPayload.color && validatedPayload.color !== existingVehicle.color) {
       updatePayload.color = validatedPayload.color;
     }
@@ -190,6 +188,23 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
       updatePayload.currentOdometer = validatedPayload.currentOdometer;
     }
 
+    if (validatedPayload.status && validatedPayload.status !== existingVehicle?.status) {
+      updatePayload.status = validatedPayload.status;
+    }
+
+    if (validatedPayload.condition && validatedPayload.condition !== String(existingVehicle?.condition._id)) {
+      await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.condition);
+      updatePayload.condition = validatedPayload.condition;
+    }
+
+    if (validatedPayload.usefulLife && validatedPayload.usefulLife !== existingVehicle.usefulLife) {
+      updatePayload.usefulLife = validatedPayload.usefulLife;
+    }
+
+    if (validatedPayload.driverDetails && !lodash.isEqual(validatedPayload.driverDetails, existingVehicle?.driverDetails)) {
+      updatePayload.driverDetails = validatedPayload.driverDetails;
+    }
+
     if ((validatedPayload.assignedTo && validatedPayload.assignedTo, String(existingVehicle?.assignedTo))) {
       updatePayload.assignedTo = validatedPayload.assignedTo;
     }
@@ -204,19 +219,6 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
 
     if (validatedPayload.inspector && validatedPayload.inspector !== String(existingVehicle?.inspector)) {
       updatePayload.inspector = validatedPayload.inspector;
-    }
-
-    const updatedStatus = validatedPayload.status || existingVehicle.status;
-    const updatedDriverDetails = validatedPayload.driverDetails !== undefined ? validatedPayload.driverDetails : existingVehicle.driverDetails;
-
-    vehicleHelpers.validateVehicleStatus({ status: updatedStatus, driverDetails: updatedDriverDetails });
-
-    if (validatedPayload.driverDetails && !lodash.isEqual(validatedPayload.driverDetails, existingVehicle?.driverDetails)) {
-      updatePayload.driverDetails = validatedPayload.driverDetails;
-    }
-
-    if (validatedPayload.status && validatedPayload.status !== existingVehicle.status) {
-      updatePayload.status = validatedPayload.status;
     }
 
     const updatedAttachments = [

@@ -5,6 +5,11 @@ const { MODELS, DEPRECIATION } = require("../../common/constants");
 
 const schema = new mongoose.Schema(
   {
+    workspace: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.WORKSPACE,
+      required: [true, "workspace is required"],
+    },
     vehicle: {
       type: mongoose.Schema.Types.ObjectId,
       ref: MODELS.VEHICLE,
@@ -13,6 +18,7 @@ const schema = new mongoose.Schema(
     method: {
       type: String,
       enum: Object.values(DEPRECIATION.METHODS).map((method) => method.VALUE),
+      required: [true, "method is required"],
     },
     year: {
       type: Date,

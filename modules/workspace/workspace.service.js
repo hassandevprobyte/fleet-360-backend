@@ -2,6 +2,7 @@ const lodash = require("lodash");
 
 // Repositories
 const workspaceRepository = require("./workspace.repository");
+const picklistRepository = require("../picklist/picklist.repository");
 
 // Validations
 const joi = require("../../config/joi");
@@ -37,12 +38,6 @@ exports.getWorkspaceById = async (workspaceId) => {
   return workspaceValidation.throwErrorIfWorkspaceDoesNotExist(workspaceId);
 };
 
-exports.getWorkspaceBySlug = async (slug) => {
-  joi.validate(slug, joiSchema.getWorkspaceBySlug);
-
-  return workspaceValidation.throwErrorIfWorkspaceSlugDoesNotExist(slug);
-};
-
 exports.createWorkspace = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.createWorkspace);
 
@@ -50,7 +45,11 @@ exports.createWorkspace = async (payload) => {
 
   validatedPayload.slug = workspaceHelpers.generateWorkspaceSlug(env.WORKSPACE.SLUG_LENGTH);
 
-  return workspaceRepository.createWorkspace(validatedPayload);
+  const workspace = await workspaceRepository.createWorkspace(validatedPayload);
+
+  await picklistRepository.createDefaultPicklists(workspace._id);
+
+  return workspace;
 };
 
 exports.updateWorkspace = async (payload) => {
@@ -88,41 +87,6 @@ exports.updateWorkspace = async (payload) => {
   return workspaceRepository.updateWorkspaceById(validatedPayload.id, updatePayload);
 };
 
-exports.updateWorkspaceBySlug = async (payload) => {
-  const validatedPayload = joi.validate(payload, joiSchema.updateWorkspaceBySlug);
-
-  const existingWorkspace = await workspaceValidation.throwErrorIfWorkspaceSlugDoesNotExist(validatedPayload.slug);
-  const updatePayload = {};
-
-  if (validatedPayload.title && validatedPayload.title !== existingWorkspace?.title) {
-    updatePayload.title = validatedPayload.title;
-  }
-
-  if (validatedPayload.description && validatedPayload.description !== existingWorkspace?.description) {
-    updatePayload.description = validatedPayload.description;
-  }
-
-  if (validatedPayload.color && validatedPayload.color !== existingWorkspace?.color) {
-    updatePayload.color = validatedPayload.color;
-  }
-
-  if (validatedPayload.status && validatedPayload.status !== existingWorkspace?.status) {
-    updatePayload.status = validatedPayload.status;
-  }
-
-  if (validatedPayload.members && !lodash.isEqual(validatedPayload.members, existingWorkspace?.members)) {
-    updatePayload.members = validatedPayload.members;
-  }
-
-  if (validatedPayload.settings && !lodash.isEqual(validatedPayload.settings, existingWorkspace?.settings)) {
-    updatePayload.settings = validatedPayload.settings;
-  }
-
-  if (!Object.keys(updatePayload).length) return existingWorkspace;
-
-  return workspaceRepository.updateWorkspaceById(existingWorkspace._id, updatePayload);
-};
-
 exports.deleteWorkspace = async (workspaceId) => {
   joi.validate(workspaceId, joiSchema.getWorkspaceById);
 
@@ -132,4 +96,3 @@ exports.deleteWorkspace = async (workspaceId) => {
 
   return { deletedId: workspaceId };
 };
-

@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 // Constants
 const { MODELS, STATUSES } = require("../../common/constants");
 
-const driverDetailsSchema = {
+const userSchema = {
   user: {
     type: mongoose.Schema.Types.ObjectId,
   },
@@ -52,6 +52,13 @@ const schema = new mongoose.Schema(
       ref: MODELS.PICKLIST,
       required: [true, "transmission is required"],
     },
+    customer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.CUSTOMER,
+    },
+    user: {
+      type: userSchema,
+    },
     color: {
       type: String,
       lowercase: true,
@@ -95,20 +102,28 @@ const schema = new mongoose.Schema(
       ref: MODELS.PICKLIST,
       required: [true, "condition is required"],
     },
-    driverDetails: {
-      type: driverDetailsSchema,
+    usefulLife: {
+      type: Number,
     },
     assignedBy: {
       type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.USER,
     },
     assignedOn: {
       type: Date,
     },
     inspector: {
       type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.USER,
+    },
+    isDepreciable: {
+      type: Boolean,
+      default: false,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.USER,
+      required: [true, "created by is required"],
     },
     images: {
       type: [String],

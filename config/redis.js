@@ -3,22 +3,76 @@ const IORedis = require("ioredis");
 // Environment Variables
 const env = require("./env");
 
-exports.redis = new IORedis(env.REDIS_URL, {
+const DEFAULT_OPTIONS = {
   maxRetriesPerRequest: null,
-});
-
-exports.getKey = async (key) => {
-  return JSON.parse(await exports.redis.get(key));
 };
 
-exports.getTtl = async (key) => {
-  return exports.redis.ttl(key);
+const connections = new Map();
+
+exports.getRedis = (connectionName = "default") => {
+  if (connections.has(connectionName)) {
+    return connections.get(connectionName);
+  }
+
+  const connection = new IORedis(env.REDIS.URL, {
+    ...DEFAULT_OPTIONS,
+    connectionName,
+  });
+
+  connections.set(connectionName, connection);
+
+  return connection;
 };
 
-exports.setKey = async (key, value, expiresIn) => {
-  return expiresIn ? exports.redis.set(key, JSON.stringify(value), "EX", expiresIn) : exports.redis.set(key, JSON.stringify(value));
+exports.isRedisDisabled = () => {
+  return env.REDIS.DISABLED;
 };
 
-exports.deleteKey = async (key) => {
-  return exports.redis.del(key);
+exports.checkConnection = async (connectionName = "default") => {
+  try {
+    return (await exports.getRedis(connectionName).ping()) === "PONG";
+  } catch (error) {
+    console.log("Redis connection is unavailable".bgRed.white);
+    return false;
+  }
+};
+
+exports.closeRedisConnection = async (connectionNames = []) => {
+  const names = connectionNames.length ? connectionNames : [...connections.keys()];
+
+  await Promise.all(
+    names.map(async (name) => {
+      const connection = connections.get(name);
+
+      if (!connection) return;
+
+      await connection.quit();
+      connections.delete(name);
+    }),
+  );
+
+  console.log("Redis Closed".bgGreen.white);
+};
+
+exports.redisKey = (...parts) => {
+  return [env.REDIS.PREFIX, ...parts].join(":");
+};
+
+exports.getKey = async ({ connectionName = "default", key }) => {
+  const value = await exports.getRedis(connectionName).get(key);
+  return value === null ? null : JSON.parse(value);
+};
+
+exports.getTtl = async ({ connectionName = "default", key }) => {
+  return exports.getRedis(connectionName).ttl(key);
+};
+
+exports.setKey = async ({ connectionName = "default", key, value, expiresIn }) => {
+  const serialized = JSON.stringify(value);
+
+  return expiresIn ? exports.getRedis(connectionName).set(key, serialized, "EX", expiresIn) : exports.getRedis(connectionName).set(key, serialized);
+};
+
+exports.deleteKey = async ({ connectionName = "default", key }) => {
+  return exports.getRedis(connectionName).del(key);
 };

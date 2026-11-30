@@ -1,6 +1,6 @@
 const Depreciation = require("./depreciation.model");
 
-const POPULATION_PIPELINE = [{ path: "vehicle" }];
+const POPULATION_PIPELINE = [{ path: "workspace" }, { path: "vehicle" }];
 
 exports.getAllDepreciations = async (filters) => {
   return Depreciation.find(filters).populate(POPULATION_PIPELINE).lean();

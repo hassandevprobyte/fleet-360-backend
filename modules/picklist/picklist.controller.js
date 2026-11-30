@@ -7,9 +7,7 @@ const picklistService = require("./picklist.service");
 // @route   GET /api/v1/picklists/all
 // @access  Private
 exports.getAllPicklists = asyncHandler(async (req, res) => {
-  const filters = req.filters;
-
-  const data = await picklistService.getAllPicklists(filters);
+  const data = await picklistService.getAllPicklists(req.filters);
 
   res.status(200).json(data);
 });
@@ -18,7 +16,7 @@ exports.getAllPicklists = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/picklists/category
 // @access  Private
 exports.getPicklistCategories = asyncHandler(async (req, res) => {
-  const data = await picklistService.getPicklistCategories();
+  const data = await picklistService.getPicklistCategories(req.filters);
 
   res.status(200).json(data);
 });
@@ -53,10 +51,10 @@ exports.getPicklistById = asyncHandler(async (req, res) => {
 // @access  Private
 exports.createPicklist = asyncHandler(async (req, res) => {
   const payload = {
+    workspace: req?.context?.workspaceId,
     title: req.body.title,
     acronym: req.body.acronym,
     preserveTitleFormatting: req.body.preserveTitleFormatting,
-    scope: req.body.scope,
     resource: req.body.resource,
     field: req.body.field,
     parentPicklist: req.body.parentPicklist,
@@ -81,7 +79,6 @@ exports.updatePicklist = asyncHandler(async (req, res) => {
     title: req.body.title,
     acronym: req.body.acronym,
     preserveTitleFormatting: req.body.preserveTitleFormatting,
-    scope: req.body.scope,
     resource: req.body.resource,
     field: req.body.field,
     parentPicklist: req.body.parentPicklist,

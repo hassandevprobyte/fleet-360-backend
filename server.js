@@ -1,64 +1,56 @@
 require("colors");
-const express = require("express");
-const path = require("path");
-const helmet = require("helmet");
-const cors = require("cors");
-const mongoSanitize = require("express-mongo-sanitize");
-const cookieParser = require("cookie-parser");
-const compression = require("compression");
+const http = require("http");
 
-const app = express();
-
-const { errorHandler } = require("./middleware/errorHandler");
+const createApp = require("./app");
 const bootstrap = require("./bootstrap");
-const { corsOptions, env } = require("./config");
+const env = require("./config/env");
 const backup = require("./config/backup");
-const pagination = require("./middleware/pagination");
-const requestLogger = require("./middleware/requestLogger");
+const shutdown = require("./common/utils/shutdown");
+const worker = require("./jobs/workers");
+const db = require("./config/db");
+const redis = require("./config/redis");
 
-// app.use(helmet());
+const start = async () => {
+  await db.connectDB();
+  if (!redis.isRedisDisabled()) await redis.checkConnection();
 
-app.use(cors(corsOptions));
+  worker.createWorkers();
 
-app.use(compression());
+  await bootstrap();
+  backup();
 
-app.use(requestLogger);
+  const app = createApp();
 
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+  const server = http.createServer(app);
 
-app.use(cookieParser());
+  ["SIGINT", "SIGTERM", "unhandledRejection", "uncaughtException"].forEach((event) => {
+    process.on(event, (err) => {
+      if (err) {
+        console.error(event.bgRed.white, err);
+      }
 
-app.use(mongoSanitize());
-
-app.use(pagination);
-
-app.use("/public", express.static(path.join(__dirname, "public")));
-app.use("/api/v1/auth", require("./modules/auth/auth.route"));
-app.use("/api/v1", require("./modules"));
-
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Route not found",
-  });
-});
-
-app.use(errorHandler);
-
-const startServer = async () => {
-  try {
-    await bootstrap();
-
-    backup();
-
-    app.listen(env.PORT, () => {
-      console.log(`Server listening on port ${env.PORT}`.bgWhite.black);
+      shutdown(server, event);
     });
-  } catch (error) {
-    console.error("Failed to start server".bgRed.white, error);
-    process.exit(1);
-  }
+  });
+
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+
+    server.listen(env.PORT, () => {
+      server.removeListener("error", reject);
+      console.log(`Server listening on port ${env.PORT}`.bgWhite.black);
+      resolve();
+    });
+  });
+
+  return server;
 };
 
-startServer();
+if (require.main === module) {
+  start().catch((err) => {
+    console.error("Failed to start API".bgRed.white, err);
+    process.exit(1);
+  });
+}
+
+module.exports = { start };

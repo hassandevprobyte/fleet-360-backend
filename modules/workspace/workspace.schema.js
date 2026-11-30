@@ -1,14 +1,9 @@
 const Joi = require("../../config/joi");
 
 // Constants
-const { CURRENCY, DEPRECIATION, STATUSES, TIMEZONE } = require("../../common/constants");
-
-// Environment Variables
-const { env } = require("../../config");
+const { CURRENCY, DEPRECIATION, LOCALES, STATUSES, TIMEZONE } = require("../../common/constants");
 
 exports.getWorkspaceById = Joi.objectId().required();
-
-exports.getWorkspaceBySlug = Joi.string().trim().length(env.WORKSPACE.SLUG_LENGTH).required();
 
 exports.baseSchema = Joi.object({
   user: Joi.objectId(),
@@ -19,9 +14,6 @@ exports.baseSchema = Joi.object({
     .trim()
     .valid(...Object.values(STATUSES.WORKSPACE))
     .default(STATUSES.WORKSPACE.ACTIVE),
-  depreciation: Joi.string()
-    .trim()
-    .valid(...Object.values(DEPRECIATION.METHODS).map((method) => method.VALUE)),
   members: Joi.array()
     .items(
       Joi.object({
@@ -31,23 +23,22 @@ exports.baseSchema = Joi.object({
     )
     .unique("user"),
   settings: Joi.object({
-    timezone: Joi.string()
-      .trim()
-      .valid(...Object.values(TIMEZONE))
-      .default(TIMEZONE.UTC),
-    currency: Joi.string()
-      .trim()
-      .uppercase()
-      .valid(...Object.values(CURRENCY)),
+    timezone: Joi.string().valid(...Object.values(TIMEZONE)),
+    currency: Joi.string().valid(...Object.values(CURRENCY)),
+    locale: Joi.string().valid(...Object.values(LOCALES)),
+    depreciation: Joi.object({
+      method: Joi.string().valid(...Object.values(DEPRECIATION.METHODS).map((method) => method.VALUE)),
+      rate: Joi.number().integer().min(0).max(100),
+      units: Joi.number().integer().min(0),
+    }),
   }),
 });
 
 exports.createWorkspace = exports.baseSchema
-  .fork(["user"], (field) => field.required())
+  .fork(["user", "settings.depreciation.method", "settings.depreciation.rate", "settings.depreciation.units"], (field) => field.required())
   .fork("title", (schema) => schema.default("untitled"))
   .fork("settings.timezone", (schema) => schema.default(TIMEZONE.UTC))
-  .fork("settings.currency", (schema) => schema.default(CURRENCY.USD));
+  .fork("settings.currency", (schema) => schema.default(CURRENCY.USD))
+  .fork("settings.locale", (schema) => schema.default(LOCALES.EN_US));
 
 exports.updateWorkspace = exports.baseSchema.append({ id: Joi.objectId().required() });
-
-exports.updateWorkspaceBySlug = exports.baseSchema.append({ slug: Joi.string().trim().length(env.WORKSPACE.SLUG_LENGTH).required() });

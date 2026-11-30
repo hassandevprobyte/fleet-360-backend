@@ -85,10 +85,6 @@ exports.updateUser = async (payload) => {
     updatePayload.workspaceRole = validatedPayload.workspaceRole;
   }
 
-  if (validatedPayload.permissions && !lodash.isEqual(validatedPayload.permissions, existingUser.permissions)) {
-    updatePayload.permissions = validatedPayload.permissions;
-  }
-
   if (validatedPayload.hasOwnProperty("isActive") && validatedPayload.isActive !== existingUser.isActive) {
     updatePayload.isActive = validatedPayload.isActive;
   }

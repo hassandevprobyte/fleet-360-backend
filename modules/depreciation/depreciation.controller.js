@@ -57,15 +57,16 @@ exports.getDepreciationById = asyncHandler(async (req, res) => {
 // @access  Private
 exports.createDepreciation = asyncHandler(async (req, res) => {
   const payload = {
+    workspace: req?.context?.workspaceId,
     vehicle: req.body.vehicle,
     method: req.body.method,
+    year: req.body.year,
     salvageValue: req.body.salvageValue,
-    usefulLifeMonths: req.body.usefulLifeMonths,
-    depreciationRate: req.body.depreciationRate,
-    acquisitionCost: req.body.acquisitionCost,
-    totalAcquiredUnits: req.body.totalAcquiredUnits,
-    totalExpectedUnits: req.body.totalExpectedUnits,
-    startDate: req.body.startDate,
+    purchaseValue: req.body.purchaseValue,
+    bookValue: req.body.bookValue,
+    depreciationExpense: req.body.depreciationExpense,
+    accumulatedDepreciation: req.body.accumulatedDepreciation,
+    remainingUsefulLife: req.body.remainingUsefulLife,
   };
 
   const data = await depreciationService.createDepreciation(payload);
@@ -81,13 +82,13 @@ exports.updateDepreciation = asyncHandler(async (req, res) => {
     id: req.params.id,
     vehicle: req.body.vehicle,
     method: req.body.method,
+    year: req.body.year,
     salvageValue: req.body.salvageValue,
-    usefulLifeMonths: req.body.usefulLifeMonths,
-    depreciationRate: req.body.depreciationRate,
-    acquisitionCost: req.body.acquisitionCost,
-    totalAcquiredUnits: req.body.totalAcquiredUnits,
-    totalExpectedUnits: req.body.totalExpectedUnits,
-    startDate: req.body.startDate,
+    purchaseValue: req.body.purchaseValue,
+    bookValue: req.body.bookValue,
+    depreciationExpense: req.body.depreciationExpense,
+    accumulatedDepreciation: req.body.accumulatedDepreciation,
+    remainingUsefulLife: req.body.remainingUsefulLife,
   };
 
   const data = await depreciationService.updateDepreciation(payload);

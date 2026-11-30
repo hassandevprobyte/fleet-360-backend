@@ -1,6 +1,5 @@
 const express = require("express");
 const router = express.Router();
-const rateLimiter = require("../../middleware/rateLimiter");
 
 // Controllers
 const authController = require("./auth.controller");
@@ -8,12 +7,12 @@ const authController = require("./auth.controller");
 // Middlewares
 const protect = require("../../middleware/authMiddleware");
 
-router.post("/signup", rateLimiter, authController.signup);
-router.post("/login", rateLimiter, authController.login);
-router.get("/refresh", rateLimiter, authController.refresh);
-router.post("/logout", rateLimiter, authController.logout);
-router.post("/verifyEmail", rateLimiter, protect, authController.verifyEmail);
-router.post("/resendOtp", rateLimiter, protect, authController.resendOtp);
-router.patch("/changePassword", rateLimiter, protect, authController.changePassword);
+router.post("/signup", authController.signup);
+router.post("/login", authController.login);
+router.get("/refresh", authController.refresh);
+router.post("/logout", authController.logout);
+router.post("/verifyEmail", protect, authController.verifyEmail);
+router.post("/resendOtp", protect, authController.resendOtp);
+router.patch("/changePassword", protect, authController.changePassword);
 
 module.exports = router;

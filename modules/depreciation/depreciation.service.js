@@ -2,16 +2,17 @@
 const depreciationRepository = require("./depreciation.repository");
 
 // Validations
-const joi = require("../../config");
+const joi = require("../../config/joi");
 const joiSchema = require("./depreciation.schema");
 const vehicleValidation = require("../vehicle/vehicle.validation");
 const depreciationValidation = require("./depreciation.validation");
+const workspaceValidation = require("../workspace/workspace.validation");
 
-// Helpers
-const depreciationHelpers = require("./depreciation.helper");
+// Jobs
+const queueJobs = require("../../jobs/queues");
 
-// Utilities
-const validators = require("../../common/validators");
+// Constants
+const { QUEUES, WORKERS } = require("../../common/constants");
 
 exports.getAllDepreciations = async (filters) => {
   return depreciationRepository.getAllDepreciations(filters);
@@ -26,7 +27,12 @@ exports.getDepreciationsWithPagination = async (payload) => {
     depreciationRepository.getDepreciationsCount(filters),
   ]);
 
-  const meta = { totalCount, totalPages: Math.ceil(totalCount / pageSize), page, pageSize };
+  const meta = {
+    totalCount,
+    totalPages: Math.ceil(totalCount / pageSize),
+    page,
+    pageSize,
+  };
 
   return { data: depreciations, meta };
 };
@@ -40,24 +46,33 @@ exports.getDepreciationById = async (depreciationId) => {
 exports.createDepreciation = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.createDepreciation);
 
-  await vehicleValidation.throwErrorIfVehicleDoesNotExist(validatedPayload.vehicle);
-  depreciationHelpers.validateDepreciationMethod(validatedPayload);
+  const workspace = await workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace);
 
-  await depreciationValidation.throwErrorIfDepreciationVehicleExists(validatedPayload.vehicle);
+  const vehicle = await vehicleValidation.throwErrorIfVehicleDoesNotExistsInWorkspace(validatedPayload.vehicle, validatedPayload.workspace);
 
-  return depreciationRepository.createDepreciation(validatedPayload);
+  const depreciation = await depreciationRepository.createDepreciation({
+    ...validatedPayload,
+    method: workspace?.settings?.decpreciation?.method,
+    purchaseValue: vehicle.purchaseAmount,
+    bookValue: vehicle.purchaseAmount,
+    accumulatedDepreciation: 0,
+    remainingUsefulLife: vehicle.usefulLife,
+  });
+
+  await queueJobs.enqueue(QUEUES.DEPRECIATION, WORKERS.DEPRECIATION, { depreciationId: depreciation._id });
+
+  return depreciation;
 };
 
 exports.updateDepreciation = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.updateDepreciation);
 
   const existingDepreciation = await depreciationValidation.throwErrorIfDepreciationDoesNotExist(validatedPayload.id);
+
   const updatePayload = {};
 
-  if (validatedPayload.vehicle && String(validatedPayload.vehicle) !== String(existingDepreciation?.vehicle._id)) {
-    await vehicleValidation.throwErrorIfVehicleDoesNotExist(validatedPayload.vehicle);
-    await depreciationValidation.throwErrorIfDepreciationVehicleExists(validatedPayload.vehicle);
-
+  if (validatedPayload.vehicle && String(validatedPayload.vehicle) !== String(existingDepreciation.vehicle._id)) {
+    await vehicleValidation.throwErrorIfVehicleDoesNotExist(validatedPayload.vehicle, String(existingDepreciation?.workspace?._id));
     updatePayload.vehicle = validatedPayload.vehicle;
   }
 
@@ -65,37 +80,34 @@ exports.updateDepreciation = async (payload) => {
     updatePayload.method = validatedPayload.method;
   }
 
-  if (validatedPayload.salvageValue && validatedPayload.salvageValue !== existingDepreciation?.salvageValue) {
+  if (validatedPayload.year && validatedPayload.year !== existingDepreciation.year) {
+    updatePayload.year = validatedPayload.year;
+  }
+
+  if (validatedPayload.salvageValue && validatedPayload.salvageValue !== existingDepreciation.salvageValue) {
     updatePayload.salvageValue = validatedPayload.salvageValue;
   }
 
-  if (validatedPayload.usefulLifeMonths && validatedPayload.usefulLifeMonths !== existingDepreciation?.usefulLifeMonths) {
-    updatePayload.usefulLifeMonths = validatedPayload.usefulLifeMonths;
+  if (validatedPayload.purchaseValue && validatedPayload.purchaseValue !== existingDepreciation.purchaseValue) {
+    updatePayload.purchaseValue = validatedPayload.purchaseValue;
   }
 
-  if (validatedPayload.depreciationRate && validatedPayload.depreciationRate !== existingDepreciation?.depreciationRate) {
-    updatePayload.depreciationRate = validatedPayload.depreciationRate;
+  if (validatedPayload.bookValue && validatedPayload.bookValue !== existingDepreciation.bookValue) {
+    updatePayload.bookValue = validatedPayload.bookValue;
   }
 
-  if (validatedPayload.acquisitionCost && validatedPayload.acquisitionCost !== existingDepreciation?.acquisitionCost) {
-    updatePayload.acquisitionCost = validatedPayload.acquisitionCost;
+  if (validatedPayload.depreciationExpense && validatedPayload.depreciationExpense !== existingDepreciation.depreciationExpense) {
+    updatePayload.depreciationExpense = validatedPayload.depreciationExpense;
   }
 
-  if (validatedPayload.totalAcquiredUnits && validatedPayload.totalAcquiredUnits !== existingDepreciation?.totalAcquiredUnits) {
-    updatePayload.totalAcquiredUnits = validatedPayload.totalAcquiredUnits;
+  if (validatedPayload.accumulatedDepreciation && validatedPayload.accumulatedDepreciation !== existingDepreciation.accumulatedDepreciation) {
+    updatePayload.accumulatedDepreciation = validatedPayload.accumulatedDepreciation;
   }
 
-  if (validatedPayload.totalExpectedUnits && validatedPayload.totalExpectedUnits !== existingDepreciation?.totalExpectedUnits) {
-    updatePayload.totalExpectedUnits = validatedPayload.totalExpectedUnits;
+  if (validatedPayload.remainingUsefulLife && validatedPayload.remainingUsefulLife !== existingDepreciation.remainingUsefulLife) {
+    updatePayload.remainingUsefulLife = validatedPayload.remainingUsefulLife;
   }
-
-  if (validatedPayload.startDate && !validators.isSameDay(validatedPayload.startDate, existingDepreciation?.startDate)) {
-    updatePayload.startDate = validatedPayload.startDate;
-  }
-
-  depreciationHelpers.validateDepreciationMethod({ ...existingDepreciation, ...updatePayload });
-
-  if (!Object.keys(updatePayload).length) return existingDepreciation;
+  if (!Object.keys(updatePayload).length) existingDepreciation;
 
   return depreciationRepository.updateDepreciationById(validatedPayload.id, updatePayload);
 };
@@ -110,12 +122,12 @@ exports.deleteDepreciation = async (depreciationId) => {
   return { deletedId: depreciationId };
 };
 
-exports.deleteDepreciationByVehicleId = async (depreciationId) => {
-  joi.validate(depreciationId, joiSchema.getDepreciationById);
+exports.deleteDepreciationByVehicleId = async (vehicleId) => {
+  joi.validate(vehicleId, joiSchema.getDepreciationById);
 
-  await depreciationValidation.throwErrorIfDepreciationDoesNotExist(depreciationId);
+  await vehicleValidation.throwErrorIfVehicleDoesNotExist(vehicleId);
 
-  await depreciationRepository.deleteDepreciationById(depreciationId);
+  await depreciationRepository.deleteDepreciationByVehicleId(vehicleId);
 
-  return { deletedId: depreciationId };
+  return { deletedId: vehicleId };
 };

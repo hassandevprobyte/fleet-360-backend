@@ -20,7 +20,7 @@ exports.baseSchema = Joi.object({
   fuelType: Joi.objectId(),
   transmission: Joi.objectId(),
   color: Joi.string().lowercase().trim().min(3).max(255),
-  licensePlate: Joi.string().trim().min(1).max(255),
+  licensePlate: Joi.string().trim().min(1).max(10), // TODO: Validate license plate format
   purchaseAmount: Joi.number().min(0),
   purchaseDate: Joi.date(),
   rent: Joi.number().min(0),
@@ -28,10 +28,27 @@ exports.baseSchema = Joi.object({
   currentOdometer: Joi.number().min(0),
   status: Joi.string().valid(...Object.values(STATUSES.VEHICLE)),
   condition: Joi.objectId(),
-  driverDetails: Joi.object({}),
+  usefulLife: Joi.number().min(0),
+  driverDetails: Joi.when("status", {
+    switch: [
+      {
+        is: STATUSES.VEHICLE.IN_HOUSE,
+        then: Joi.forbidden(),
+      },
+      {
+        is: STATUSES.VEHICLE.ASSIGNED,
+        then: driverDetailsSchema.required(),
+      },
+      {
+        is: STATUSES.VEHICLE.IN_MAINTENANCE,
+        then: driverDetailsSchema.optional(),
+      },
+    ],
+  }),
   assignedBy: Joi.objectId(),
   assignedOn: Joi.date(),
   inspector: Joi.objectId(),
+  isDepreciable: Joi.boolean(),
   createdBy: Joi.objectId(),
 });
 
@@ -53,47 +70,14 @@ exports.createVehicle = exports.baseSchema
       "initialOdometer",
       "status",
       "condition",
+      "usefulLife",
+      "createdBy",
     ],
     (schema) => schema.required(),
   )
   .fork("status", (schema) => schema.default(STATUSES.VEHICLE.IN_HOUSE))
-  .keys({
-    driverDetails: Joi.when("status", {
-      switch: [
-        {
-          is: STATUSES.VEHICLE.IN_HOUSE,
-          then: Joi.forbidden(),
-        },
-        {
-          is: STATUSES.VEHICLE.ASSIGNED,
-          then: driverDetailsSchema.required(),
-        },
-        {
-          is: STATUSES.VEHICLE.IN_MAINTENANCE,
-          then: driverDetailsSchema.optional(),
-        },
-      ],
-    }),
-  });
+  .fork("isDepreciable", (schema) => schema.default(false));
 
 exports.updateVehicle = exports.baseSchema
   .append({ id: Joi.objectId().required(), removedDocuments: Joi.array().items(Joi.objectId()).unique(), removedImages: Joi.array().items(Joi.objectId()).unique() })
-  .fork("createdBy", (schema) => schema.strip())
-  .keys({
-    driverDetails: Joi.when("status", {
-      switch: [
-        {
-          is: STATUSES.VEHICLE.IN_HOUSE,
-          then: Joi.forbidden(),
-        },
-        {
-          is: STATUSES.VEHICLE.ASSIGNED,
-          then: driverDetailsSchema.required(),
-        },
-        {
-          is: STATUSES.VEHICLE.IN_MAINTENANCE,
-          then: driverDetailsSchema.optional(),
-        },
-      ],
-    }),
-  });
+  .fork("createdBy", (schema) => schema.strip());

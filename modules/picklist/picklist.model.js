@@ -5,6 +5,11 @@ const { COLORS, MODELS, PICKLIST } = require("../../common/constants");
 
 const PicklistSchema = new mongoose.Schema(
   {
+    workspace: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.WORKSPACE,
+      required: [true, "workspace is required"],
+    },
     title: {
       type: String,
       trim: true,
@@ -25,11 +30,6 @@ const PicklistSchema = new mongoose.Schema(
     preserveTitleFormatting: {
       type: Boolean,
       default: false,
-    },
-    scope: {
-      type: String,
-      enum: Object.values(PICKLIST.SCOPE),
-      default: PICKLIST.SCOPE.RESOURCE,
     },
     resource: {
       type: String,

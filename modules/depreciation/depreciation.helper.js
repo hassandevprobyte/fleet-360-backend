@@ -1,7 +1,7 @@
 const Boom = require("@hapi/boom");
 
 // Constants
-const { ENUMS } = require("../../common/constants");
+const { DEPRECIATION, ENUMS } = require("../../common/constants");
 
 const getDepreciationMethod = (method) => {
   return Object.values(ENUMS.DEPRECIATION.METHODS).find((item) => item.VALUE === method);
@@ -59,4 +59,49 @@ exports.validateDepreciationMethod = (payload) => {
       }
       break;
   }
+};
+
+exports.calculateDepreciation = ({ method, cost, salvageValue = 0, bookValue, usefulLife, depreciationRate, totalExpectedUnits, unitsProduced }) => {
+  const formula = Object.values(DEPRECIATION.METHODS).find((item) => item.VALUE === method)?.FORMULA;
+
+  if (!formula) {
+    throw Boom.badRequest(`Unsupported depreciation method: ${method}`);
+  }
+
+  let depreciationExpense = 0;
+
+  switch (method) {
+    case DEPRECIATION.METHODS.STRAIGHT_LINE.VALUE:
+      depreciationExpense = formula({
+        cost,
+        salvageValue,
+        usefulLife,
+      });
+      break;
+
+    case DEPRECIATION.METHODS.DECLINING_BALANCE.VALUE:
+      depreciationExpense = formula({
+        bookValue,
+        depreciationRate,
+      });
+      break;
+
+    case DEPRECIATION.METHODS.DOUBLE_DECLINING_BALANCE.VALUE:
+      depreciationExpense = formula({
+        bookValue,
+        usefulLife,
+      });
+      break;
+
+    case DEPRECIATION.METHODS.UNITS_OF_PRODUCTION.VALUE:
+      depreciationExpense = formula({
+        cost,
+        salvageValue,
+        totalExpectedUnits,
+        unitsProduced,
+      });
+      break;
+  }
+
+  return Math.max(0, Math.min(depreciationExpense, bookValue - salvageValue));
 };

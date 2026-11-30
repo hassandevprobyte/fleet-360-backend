@@ -4,33 +4,30 @@ const lodash = require("lodash");
 const picklistRepository = require("./picklist.repository");
 
 // Validations
-const joi = require("../../config");
+const joi = require("../../config/joi");
 const joiSchema = require("./picklist.schema");
 const picklistValidation = require("./picklist.validation");
+const workspaceValidation = require("../workspace/workspace.validation");
 
 // Helpers
 const picklistHelpers = require("./picklist.helper");
-
-// Constants
-const { PICKLIST } = require("../../common/constants");
 
 exports.getAllPicklists = async (filters) => {
   return picklistRepository.getAllPicklists(filters);
 };
 
-exports.getPicklistCategories = async () => {
-  const picklists = await picklistRepository.getAllPicklists();
+exports.getPicklistCategories = async (filters) => {
+  const picklists = await picklistRepository.getAllPicklists(filters);
 
   const categories = [
     ...new Map(
       picklists.map((picklist) => {
-        const key = picklist.scope === PICKLIST.SCOPE.GLOBAL ? picklist.field : `${picklist.resource}.${picklist.field}`;
+        const key = `${picklist.resource}.${picklist.field}`;
 
         return [
           key,
           {
             key,
-            scope: picklist.scope,
             resource: picklist.resource ?? null,
             field: picklist.field,
           },
@@ -65,16 +62,14 @@ exports.getPicklistById = async (picklistId) => {
 exports.createPicklist = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.createPicklist);
 
+  await workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace);
+
   validatedPayload.value = validatedPayload.title.toLowerCase();
 
-  if (validatedPayload.scope === PICKLIST.SCOPE.GLOBAL) {
-    delete validatedPayload.resource;
-  }
-
-  picklistValidation.throwErrorIfResourceOrFieldIsInvalid(validatedPayload.scope, validatedPayload.resource, validatedPayload.field);
+  picklistValidation.throwErrorIfResourceOrFieldIsInvalid(validatedPayload.resource, validatedPayload.field);
   await picklistValidation.throwErrorIfPicklistValueExistsInContext(
     validatedPayload.value,
-    validatedPayload.scope,
+    validatedPayload.workspace,
     validatedPayload.resource,
     validatedPayload.field,
     validatedPayload.parentPicklist,
@@ -83,7 +78,7 @@ exports.createPicklist = async (payload) => {
   if (validatedPayload.acronym) {
     await picklistValidation.throwErrorIfPicklistAcronymExistsInContext(
       validatedPayload.acronym,
-      validatedPayload.scope,
+      validatedPayload.workspace,
       validatedPayload.resource,
       validatedPayload.field,
       validatedPayload.parentPicklist,
@@ -91,11 +86,11 @@ exports.createPicklist = async (payload) => {
   }
 
   if (validatedPayload.parentPicklist) {
-    await picklistValidation.throwErrorIfPicklistDoesNotExistInContext(validatedPayload.parentPicklist, validatedPayload.scope, validatedPayload.resource);
+    await picklistValidation.throwErrorIfPicklistDoesNotExistInContext(validatedPayload.parentPicklist, validatedPayload.workspace, validatedPayload.resource);
   }
 
   validatedPayload.isDefault = await picklistHelpers.resolveDefaultPicklistInContext(
-    validatedPayload.scope,
+    validatedPayload.workspace,
     validatedPayload.resource,
     validatedPayload.field,
     validatedPayload.parentPicklist,
@@ -108,20 +103,18 @@ exports.createPicklist = async (payload) => {
 exports.updatePicklist = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.updatePicklist);
 
+  console.log(validatedPayload);
+
   const existingPicklist = await picklistValidation.throwErrorIfPicklistDoesNotExist(validatedPayload.id);
 
   const updatePayload = {};
 
-  const updatedScope = validatedPayload.scope || existingPicklist.scope;
   const updatedResource = validatedPayload.resource || existingPicklist.resource;
   const updatedField = validatedPayload.field || existingPicklist.field;
-  const updatedParentPicklist = validatedPayload.hasOwnProperty("parentPicklist") ? validatedPayload.parentPicklist : (existingPicklist?.parentPicklist?._id?.toString() ?? null);
+  const updatedParentPicklist = validatedPayload.parentPicklist ? validatedPayload.parentPicklist : (String(existingPicklist?.parentPicklist?._id) ?? null);
 
   const contextChanged =
-    updatedScope !== existingPicklist.scope ||
-    updatedResource !== existingPicklist.resource ||
-    updatedField !== existingPicklist.field ||
-    updatedParentPicklist !== existingPicklist.parentPicklist?._id?.toString();
+    updatedResource !== existingPicklist.resource || updatedField !== existingPicklist.field || updatedParentPicklist !== String(existingPicklist.parentPicklist?._id);
 
   if (validatedPayload.title && validatedPayload.title !== existingPicklist.title) {
     updatePayload.title = validatedPayload.title;
@@ -136,15 +129,7 @@ exports.updatePicklist = async (payload) => {
     updatePayload.preserveTitleFormatting = validatedPayload.preserveTitleFormatting;
   }
 
-  if (validatedPayload.scope && validatedPayload.scope !== existingPicklist.scope) {
-    updatePayload.scope = validatedPayload.scope;
-
-    if (updatePayload.scope === PICKLIST.SCOPE.GLOBAL) {
-      updatePayload.$unset = { resource: "" };
-    }
-  }
-
-  if (validatedPayload.resource && validatedPayload.resource !== existingPicklist.resource && updatedScope === PICKLIST.SCOPE.RESOURCE) {
+  if (validatedPayload.resource && validatedPayload.resource !== existingPicklist.resource) {
     updatePayload.resource = validatedPayload.resource;
   }
 
@@ -152,8 +137,8 @@ exports.updatePicklist = async (payload) => {
     updatePayload.field = validatedPayload.field;
   }
 
-  if ((validatedPayload.hasOwnProperty("parentPicklist") && validatedPayload.parentPicklist !== existingPicklist?.parentPicklist?._id.toString()) || updatePayload.resource) {
-    await picklistValidation.throwErrorIfPicklistDoesNotExistInContext(updatedParentPicklist, updatedScope, updatedResource);
+  if ((validatedPayload.parentPicklist !== undefined && validatedPayload.parentPicklist !== String(existingPicklist?.parentPicklist?._id)) || updatePayload.resource) {
+    await picklistValidation.throwErrorIfPicklistDoesNotExistInContext(updatedParentPicklist, String(existingPicklist.workspace?._id), updatedResource);
 
     updatePayload.parentPicklist = validatedPayload.parentPicklist;
   }
@@ -171,7 +156,13 @@ exports.updatePicklist = async (payload) => {
   }
 
   if ((validatedPayload.hasOwnProperty("isDefault") && validatedPayload.isDefault !== existingPicklist.isDefault) || contextChanged) {
-    updatePayload.isDefault = await picklistHelpers.resolveDefaultPicklistInContext(updatedScope, updatedResource, updatedField, updatedParentPicklist, validatedPayload.isDefault);
+    updatePayload.isDefault = await picklistHelpers.resolveDefaultPicklistInContext(
+      String(existingPicklist.workspace?._id),
+      updatedResource,
+      updatedField,
+      updatedParentPicklist,
+      validatedPayload.isDefault,
+    );
   }
 
   if (Object.keys(validatedPayload.meta).length > 0 && !lodash.isEqual(validatedPayload.meta, existingPicklist.meta)) {
@@ -181,14 +172,20 @@ exports.updatePicklist = async (payload) => {
   if (updatePayload.value || contextChanged) {
     const updatedValue = updatePayload.value || existingPicklist.value;
 
-    picklistValidation.throwErrorIfResourceOrFieldIsInvalid(updatedScope, updatedResource, updatedField);
-    await picklistValidation.throwErrorIfPicklistValueExistsInContext(updatedValue, updatedScope, updatedResource, updatedField, updatedParentPicklist);
+    picklistValidation.throwErrorIfResourceOrFieldIsInvalid(updatedResource, updatedField);
+    await picklistValidation.throwErrorIfPicklistValueExistsInContext(updatedValue, String(existingPicklist.workspace?._id), updatedResource, updatedField, updatedParentPicklist);
   }
 
   if (updatePayload.acronym || contextChanged) {
     const updatedAcronym = updatePayload.acronym || existingPicklist.acronym;
 
-    await picklistValidation.throwErrorIfPicklistAcronymExistsInContext(updatedAcronym, updatedScope, updatedResource, updatedField, updatedParentPicklist);
+    await picklistValidation.throwErrorIfPicklistAcronymExistsInContext(
+      updatedAcronym,
+      String(existingPicklist.workspace?._id),
+      updatedResource,
+      updatedField,
+      updatedParentPicklist,
+    );
   }
 
   if (!Object.keys(updatePayload).length) return existingPicklist;

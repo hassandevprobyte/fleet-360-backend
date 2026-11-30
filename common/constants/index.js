@@ -1,5 +1,6 @@
 exports.MODELS = Object.freeze({
   ATTACHMENT: "Attachment",
+  CUSTOMER: "Customer",
   DEPRECIATION: "Depreciation",
   VEHICLE: "Vehicle",
   INSURANCE: "Insurance",
@@ -10,6 +11,56 @@ exports.MODELS = Object.freeze({
   WORKSPACE: "Workspace",
   ROLE: "Role",
   USER: "User",
+});
+
+exports.PLATFORM_ROLES = Object.freeze({
+  SUPER_ADMIN: "super_admin",
+  USER: "user",
+});
+
+exports.WORKSPACE_ROLES = Object.freeze({
+  OWNER: "owner",
+  MEMBER: "member",
+});
+
+exports.PERMISSIONS = Object.freeze({
+  SUPER_ADMIN: ["*"],
+  OWNER: {
+    [exports.MODELS.ATTACHMENT]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.DEPRECIATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.INSURANCE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.PICKLIST]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.SUBSCRIPTION]: ["READ"],
+    [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.WORKSPACE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.ROLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.USER]: ["CREATE", "READ", "UPDATE", "DELETE"],
+  },
+  MEMBER: {
+    [exports.MODELS.ATTACHMENT]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.DEPRECIATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.INSURANCE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.PICKLIST]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.SUBSCRIPTION]: ["READ"],
+    [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.WORKSPACE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.ROLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.USER]: ["CREATE", "READ", "UPDATE", "DELETE"],
+  },
+});
+
+exports.QUEUES = Object.freeze({
+  DEPRECIATION: "depreciation",
+});
+
+exports.WORKERS = Object.freeze({
+  DEPRECIATION: "depreciation",
 });
 
 exports.COLORS = Object.freeze({
@@ -218,7 +269,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.VEHICLE,
       field: "make",
       color: exports.COLORS.GRAY,
@@ -232,7 +282,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.VEHICLE,
       field: "model",
       color: exports.COLORS.GRAY,
@@ -246,7 +295,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.VEHICLE,
       field: "type",
       color: exports.COLORS.GRAY,
@@ -260,7 +308,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.VEHICLE,
       field: "fuelType",
       color: exports.COLORS.GRAY,
@@ -274,7 +321,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.VEHICLE,
       field: "transmission",
       color: exports.COLORS.GRAY,
@@ -288,7 +334,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.VEHICLE,
       field: "condition",
       color: exports.COLORS.GRAY,
@@ -302,7 +347,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.INSURANCE,
       field: "provider",
       color: exports.COLORS.GRAY,
@@ -316,7 +360,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.MAINTENANCE,
       field: "type",
       color: exports.COLORS.GRAY,
@@ -330,7 +373,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.MAINTENANCE,
       field: "priority",
       color: exports.COLORS.GRAY,
@@ -344,7 +386,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.MAINTENANCE,
       field: "vendor",
       color: exports.COLORS.GRAY,
@@ -358,7 +399,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.MAINTENANCE,
       field: "checklist.item",
       color: exports.COLORS.GRAY,
@@ -372,7 +412,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.MAINTENANCE,
       field: "checklist.condition",
       color: exports.COLORS.GRAY,
@@ -386,7 +425,6 @@ exports.DEFAULTS = Object.freeze({
       value: "-",
       acronym: "-",
       preserveTitleFormatting: false,
-      scope: exports.PICKLIST.SCOPE.RESOURCE,
       resource: exports.MODELS.TAXATION,
       field: "jurisdiction",
       color: exports.COLORS.GRAY,
@@ -415,6 +453,9 @@ exports.MESSAGE = Object.freeze({
     attachment: {
       notFound: "Attachment not found",
       resourceNotFound: (resource) => `${resource} not found`,
+    },
+    customer: {
+      notFound: "Customer not found",
     },
     auth: {
       unauthorized: "Not authorized",
@@ -561,89 +602,60 @@ exports.TIMEZONE = Object.freeze({
 
 exports.TYPES = Object.freeze({
   OTP: { EMAIL: "email", PHONE: "phone" },
+  CUSTOMER_ADDRESS: {
+    BILLING: "billing",
+    PERMANENT: "permanent",
+    TEMPORARY: "temporary",
+  },
+});
+
+exports.LOCALES = Object.freeze({
+  EN_US: "en-US",
+  EN_GB: "en-GB",
+  EN_AU: "en-AU",
+  EN_CA: "en-CA",
+  EN_IN: "en-IN",
+  EN_PK: "en-PK",
+  FR_FR: "fr-FR",
+  FR_CA: "fr-CA",
+  DE_DE: "de-DE",
+  DE_AT: "de-AT",
+  DE_CH: "de-CH",
+  ES_ES: "es-ES",
+  ES_MX: "es-MX",
+  ES_AR: "es-AR",
+  PT_PT: "pt-PT",
+  PT_BR: "pt-BR",
+  IT_IT: "it-IT",
+  NL_NL: "nl-NL",
+  NL_BE: "nl-BE",
+  AR_SA: "ar-SA",
+  AR_AE: "ar-AE",
+  AR_EG: "ar-EG",
+  AR_PK: "ur-PK",
+  HI_IN: "hi-IN",
+  UR_PK: "ur-PK",
+  BN_BD: "bn-BD",
+  JA_JP: "ja-JP",
+  KO_KR: "ko-KR",
+  ZH_CN: "zh-CN",
+  ZH_TW: "zh-TW",
+  ZH_HK: "zh-HK",
+  RU_RU: "ru-RU",
+  TR_TR: "tr-TR",
+  TH_TH: "th-TH",
+  VI_VN: "vi-VN",
+  ID_ID: "id-ID",
+  MS_MY: "ms-MY",
+  FIL_PH: "fil-PH",
+  PL_PL: "pl-PL",
+  SV_SE: "sv-SE",
+  DA_DK: "da-DK",
+  NB_NO: "nb-NO",
+  FI_FI: "fi-FI",
+  EL_GR: "el-GR",
+  HE_IL: "he-IL",
+  UK_UA: "uk-UA",
 });
 
 exports.LOGS_CSV_COLUMNS = ["timestamp", "level", "ip", "protocol", "method", "url", "request", "user", "status", "message", "duration", "meta"];
-
-exports.ROLES = Object.freeze({
-  PLATFORM_ROLES: {
-    SUPER_ADMIN: "super_admin",
-    USER: "user",
-  },
-  WORKSPACE_ROLES: {
-    OWNER: "owner",
-    MEMBER: "member",
-  },
-});
-
-exports.PERMISSIONS = Object.freeze({
-  WORKSPACE: {
-    OWNER: {
-      VEHICLE: {
-        CREATE: "vehicle:create",
-        READ: "vehicle:read",
-        UPDATE: "vehicle:update",
-        DELETE: "vehicle:delete",
-      },
-      INSURANCE: {
-        CREATE: "insurance:create",
-        READ: "insurance:read",
-        UPDATE: "insurance:update",
-        DELETE: "insurance:delete",
-      },
-      MAINTENANCE: {
-        CREATE: "maintenance:create",
-        READ: "maintenance:read",
-        UPDATE: "maintenance:update",
-        DELETE: "maintenance:delete",
-      },
-      PICKLIST: {
-        CREATE: "picklist:create",
-        READ: "picklist:read",
-        UPDATE: "picklist:update",
-        DELETE: "picklist:delete",
-      },
-      TAXATION: {
-        CREATE: "taxation:create",
-        READ: "taxation:read",
-        UPDATE: "taxation:update",
-        DELETE: "taxation:delete",
-      },
-      WORKSPACE: {
-        READ: "workspace:read",
-        UPDATE: "workspace:update",
-      },
-    },
-    MEMBER: {
-      VEHICLE: {
-        CREATE: "vehicle:create",
-        READ: "vehicle:read",
-        UPDATE: "vehicle:update",
-      },
-      INSURANCE: {
-        CREATE: "insurance:create",
-        READ: "insurance:read",
-        UPDATE: "insurance:update",
-      },
-      MAINTENANCE: {
-        CREATE: "maintenance:create",
-        READ: "maintenance:read",
-        UPDATE: "maintenance:update",
-      },
-      PICKLIST: {
-        CREATE: "picklist:create",
-        READ: "picklist:read",
-        UPDATE: "picklist:update",
-      },
-      TAXATION: {
-        CREATE: "taxation:create",
-        READ: "taxation:read",
-        UPDATE: "taxation:update",
-      },
-      WORKSPACE: {
-        READ: "workspace:read",
-        UPDATE: "workspace:update",
-      },
-    },
-  },
-});

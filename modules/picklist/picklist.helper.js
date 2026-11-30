@@ -15,9 +15,9 @@ exports.resolveContext = ({ scope, resource, field, parentPicklist = null }) => 
   return base;
 };
 
-exports.resolveDefaultPicklistInContext = async (scope, resource, field, parentPicklist, requestedDefault) => {
+exports.resolveDefaultPicklistInContext = async (workspace, resource, field, parentPicklist, requestedDefault) => {
   if (requestedDefault) {
-    await picklistRepository.clearDefaultsInContext(scope, resource, field, parentPicklist);
+    await picklistRepository.clearDefaultsInContext(workspace, resource, field, parentPicklist);
 
     return true;
   }

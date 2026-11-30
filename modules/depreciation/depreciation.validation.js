@@ -15,13 +15,3 @@ exports.throwErrorIfDepreciationDoesNotExist = async (depreciationId) => {
 
   return depreciation;
 };
-
-exports.throwErrorIfDepreciationVehicleExists = async (assetId) => {
-  const depreciation = await depreciationRepository.getDepreciationByVehicleId(assetId);
-
-  if (depreciation) {
-    throw Boom.notFound(message.error.depreciation.alreadyExists);
-  }
-
-  return true;
-};

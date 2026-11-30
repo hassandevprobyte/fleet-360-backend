@@ -16,7 +16,6 @@ exports.getAllVehicles = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/vehicles
 // @access  Private
 exports.getVehiclesWithPagination = asyncHandler(async (req, res) => {
-  console.log(req.filters);
   const payload = {
     filters: req.filters,
     page: req.pagination.page,
@@ -58,10 +57,12 @@ exports.createVehicle = asyncHandler(async (req, res) => {
     initialOdometer: req.body.initialOdometer,
     status: req.body.status,
     condition: req.body.condition,
+    usefulLife: req.body.usefulLife,
     driverDetails: req.body.driverDetails,
     // assignedBy: req.context?.user._id,
     assignedOn: req.body.assignedOn,
     inspector: req.body.inspector,
+    isDepreciable: req.body.isDepreciable,
     createdBy: req.context?.user._id,
   };
 
@@ -96,10 +97,12 @@ exports.updateVehicle = asyncHandler(async (req, res) => {
     initialOdometer: req.body.initialOdometer,
     status: req.body.status,
     condition: req.body.condition,
+    usefulLife: req.body.usefulLife,
     driverDetails: req.body.driverDetails,
     // assignedBy: req.context?.user._id,
     assignedOn: req.body.assignedOn,
     inspector: req.body.inspector,
+    isDepreciable: req.body.isDepreciable,
     removedDocuments: req.body.removedDocuments,
     removedImages: req.body.removedImages,
   };

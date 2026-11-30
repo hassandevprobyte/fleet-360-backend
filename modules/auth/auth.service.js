@@ -17,25 +17,26 @@ const authValidation = require("./auth.validation");
 const userValidation = require("../user/user.validation");
 
 // Environment Variables
-const { env } = require("../../config");
+const env = require("../../config/env");
 
 // Constants
-const { MESSAGE: message, PERMISSIONS, ROLES } = require("../../common/constants");
+const { MESSAGE: message, PERMISSIONS, PLATFORM_ROLES, WORKSPACE_ROLES } = require("../../common/constants");
 
 // Helpers
 const emailHelpers = require("../../common/helpers/emailHelpers");
 
-const getPermissions = (permissions) => Object.values(permissions).flatMap((value) => (typeof value === "object" ? getPermissions(value) : value));
+// Common
+const formatters = require("../../common/formatters");
 
 exports.signup = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.signup);
 
   await userValidation.throwErrorIfUserEmailExists(validatedPayload.email);
 
-  validatedPayload.platformRole = ROLES.PLATFORM_ROLES.USER;
-  validatedPayload.workspaceRole = ROLES.WORKSPACE_ROLES.OWNER;
+  validatedPayload.platformRole = PLATFORM_ROLES.USER;
+  validatedPayload.workspaceRole = WORKSPACE_ROLES.OWNER;
 
-  validatedPayload.permissions = getPermissions(PERMISSIONS.WORKSPACE.OWNER);
+  validatedPayload.permissions = formatters.formatPermissions(PERMISSIONS.OWNER);
 
   const user = await userService.createUser(validatedPayload);
   await workspaceService.createWorkspace({ user: user._id });
@@ -73,8 +74,8 @@ exports.signup = async (payload) => {
   await emailHelpers.sendMail(emailMessage, smtp);
 
   // Tokens
-  const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: "7d" })}`;
-  const refreshToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.REFRESH_TOKEN_SECRET, { expiresIn: "30d" })}`;
+  const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: env.JWT.ACCESS_TOKEN_EXPIRES_IN })}`;
+  const refreshToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.REFRESH_TOKEN_SECRET, { expiresIn: env.JWT.REFRESH_TOKEN_EXPIRES_IN })}`;
 
   return { user, accessToken, refreshToken };
 };
@@ -97,7 +98,7 @@ exports.verifyEmail = async (payload) => {
 
   const response = user.toObject ? user.toObject() : { ...user };
 
-  if (response.platformRole !== ROLES.PLATFORM_ROLES.SUPER_ADMIN) {
+  if (response.platformRole !== PLATFORM_ROLES.SUPER_ADMIN) {
     const workspace = await authValidation.throwErrorIfUserWorkspaceDoesNotExist(response._id);
 
     response.slug = workspace.slug;
@@ -162,14 +163,14 @@ exports.login = async (payload) => {
   const { _id, ...userPayload } = user.toObject();
   userPayload.id = user._id;
 
-  if (user.platformRole !== ROLES.PLATFORM_ROLES.SUPER_ADMIN) {
+  if (user.platformRole !== PLATFORM_ROLES.SUPER_ADMIN) {
     const workspace = await authValidation.throwErrorIfUserWorkspaceDoesNotExist(user._id);
     userPayload.slug = workspace.slug;
   }
 
   // Tokens
-  const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: "7d" })}`;
-  const refreshToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.REFRESH_TOKEN_SECRET, { expiresIn: "30d" })}`;
+  const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: env.JWT.ACCESS_TOKEN_EXPIRES_IN })}`;
+  const refreshToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.REFRESH_TOKEN_SECRET, { expiresIn: env.JWT.REFRESH_TOKEN_EXPIRES_IN })}`;
 
   return { user: userPayload, accessToken, refreshToken };
 };
@@ -185,7 +186,7 @@ exports.refresh = async (refreshToken) => {
 
   authValidation.throwErrorIfUserIsInactive(user);
 
-  const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: "7d" })}`;
+  const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: env.JWT.ACCESS_TOKEN_EXPIRES_IN })}`;
 
   return { accessToken };
 };
