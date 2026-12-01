@@ -16,7 +16,7 @@ const { MODELS } = require("../common/constants");
 
 // Admin routes
 const adminRoutes = [
-  { path: "/users", resource: MODELS.USER, route: require("./user/user.route") },
+  { path: "/users", resource: MODELS.USER, route: require("./user/user.admin.route") },
   { path: "/workspaces", resource: MODELS.WORKSPACE, route: require("./workspace/workspace.admin.route") },
 ];
 
@@ -30,7 +30,6 @@ const workspaceRoutes = [
   { path: "/maintenance", resource: MODELS.MAINTENANCE, route: require("./maintenance/maintenance.route") },
   { path: "/picklists", resource: MODELS.PICKLIST, route: require("./picklist/picklist.route") },
   { path: "/taxation", resource: MODELS.TAXATION, route: require("./taxation/taxation.route") },
-  { path: "/roles", resource: MODELS.ROLE, route: require("./role/role.route") },
   { path: "/users", resource: MODELS.USER, route: require("./user/user.route") },
   { path: "/", resource: MODELS.WORKSPACE, route: require("./workspace/workspace.route") },
 ];

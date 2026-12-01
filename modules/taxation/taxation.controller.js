@@ -7,7 +7,9 @@ const taxationService = require("./taxation.service");
 // @route   GET /api/v1/taxation/all
 // @access  Private
 exports.getAllTaxation = asyncHandler(async (req, res) => {
-  const data = await taxationService.getAllTaxation(req.filters);
+  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
+
+  const data = await taxationService.getAllTaxation(filters);
 
   res.status(200).json(data);
 });
@@ -17,7 +19,7 @@ exports.getAllTaxation = asyncHandler(async (req, res) => {
 // @access  Private
 exports.getTaxationWithPagination = asyncHandler(async (req, res) => {
   const payload = {
-    filters: req.filters,
+    filters: { ...req.filters, workspace: req.context?.workspace?._id },
     page: req.pagination.page,
     pageSize: req.pagination.pageSize,
     sort: req.pagination.sort,
@@ -32,7 +34,12 @@ exports.getTaxationWithPagination = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/taxation/:id
 // @access  Private
 exports.getTaxationById = asyncHandler(async (req, res) => {
-  const data = await taxationService.getTaxationById(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await taxationService.getTaxationById(payload);
 
   res.status(200).json(data);
 });
@@ -42,7 +49,7 @@ exports.getTaxationById = asyncHandler(async (req, res) => {
 // @access  Private
 exports.createTaxation = asyncHandler(async (req, res) => {
   const taxationPayload = {
-    workspace: req.context?.workspaceId,
+    workspace: req.context?.workspace?._id,
     vehicle: req.body.vehicle,
     challanNumber: req.body.challanNumber,
     jurisdiction: req.body.jurisdiction,
@@ -69,6 +76,7 @@ exports.createTaxation = asyncHandler(async (req, res) => {
 // @access  Private
 exports.updateTaxation = asyncHandler(async (req, res) => {
   const payload = {
+    workspace: req.context?.workspace?._id,
     id: req.params.id,
     vehicle: req.body.vehicle,
     challanNumber: req.body.challanNumber,
@@ -95,7 +103,12 @@ exports.updateTaxation = asyncHandler(async (req, res) => {
 // @route   DELETE /api/v1/taxation/:id
 // @access  Private
 exports.deleteTaxation = asyncHandler(async (req, res) => {
-  const data = await taxationService.deleteTaxation(req.params.id);
+  const payload = {
+    workspace: req.context?.workspace?._id,
+    id: req.params.id,
+  };
+
+  const data = await taxationService.deleteTaxation(payload);
 
   res.status(200).json(data);
 });

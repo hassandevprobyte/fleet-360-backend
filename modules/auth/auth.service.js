@@ -9,6 +9,7 @@ const workspaceService = require("../workspace/workspace.service");
 
 // Repositories
 const userRepository = require("../user/user.repository");
+const workspaceRepository = require("../workspace/workspace.repository");
 
 // Validations
 const joi = require("../../config/joi");
@@ -19,14 +20,12 @@ const userValidation = require("../user/user.validation");
 // Environment Variables
 const env = require("../../config/env");
 
-// Constants
+// Common
 const { MESSAGE: message, PERMISSIONS, PLATFORM_ROLES, WORKSPACE_ROLES } = require("../../common/constants");
+const formatters = require("../../common/formatters");
 
 // Helpers
 const emailHelpers = require("../../common/helpers/emailHelpers");
-
-// Common
-const formatters = require("../../common/formatters");
 
 exports.signup = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.signup);
@@ -34,12 +33,19 @@ exports.signup = async (payload) => {
   await userValidation.throwErrorIfUserEmailExists(validatedPayload.email);
 
   validatedPayload.platformRole = PLATFORM_ROLES.USER;
-  validatedPayload.workspaceRole = WORKSPACE_ROLES.OWNER;
-
-  validatedPayload.permissions = formatters.formatPermissions(PERMISSIONS.OWNER);
 
   const user = await userService.createUser(validatedPayload);
-  await workspaceService.createWorkspace({ user: user._id });
+
+  const workspacePayload = {
+    members: [
+      {
+        user: user._id,
+        role: WORKSPACE_ROLES.OWNER,
+        assignedAt: new Date(),
+      },
+    ],
+  };
+  await workspaceService.createWorkspace(workspacePayload);
 
   // const otp = await otpService.createOtp({ key: `${user._id}:otp` });
 
@@ -73,11 +79,29 @@ exports.signup = async (payload) => {
 
   // await emailHelpers.sendMail(emailMessage, smtp);
 
+  const userData = user.toObject();
+  delete userData.password;
+
+  const workspaces = await workspaceRepository.getWorkspacesByUserId(user._id);
+
+  userData.workspaces = (workspaces || []).map((workspace) => {
+    const member = workspace.members.find((member) => String(member.user?._id || member.user) === String(user._id));
+
+    return {
+      slug: workspace.slug || "",
+      title: workspace.title || "",
+      color: workspace.color || "",
+      status: workspace.status || "",
+      role: member?.role || "",
+      permissions: formatters.formatPermissions(PERMISSIONS[member?.role?.toUpperCase()]) || [],
+    };
+  });
+
   // Tokens
   const accessToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.ACCESS_TOKEN_SECRET, { expiresIn: env.JWT.ACCESS_TOKEN_EXPIRES_IN })}`;
   const refreshToken = `Bearer ${jwt.sign({ id: user._id }, env.JWT.REFRESH_TOKEN_SECRET, { expiresIn: env.JWT.REFRESH_TOKEN_EXPIRES_IN })}`;
 
-  return { user, accessToken, refreshToken };
+  return { user: userData, accessToken, refreshToken };
 };
 
 exports.verifyEmail = async (payload) => {
@@ -99,7 +123,7 @@ exports.verifyEmail = async (payload) => {
   const response = user.toObject ? user.toObject() : { ...user };
 
   if (response.platformRole !== PLATFORM_ROLES.SUPER_ADMIN) {
-    const workspace = await authValidation.throwErrorIfUserWorkspaceDoesNotExist(response._id);
+    const workspace = await authValidation.throwErrorIfAnyUserWorkspaceDoesNotExist(response._id);
 
     response.slug = workspace.slug;
   }
@@ -164,8 +188,20 @@ exports.login = async (payload) => {
   userPayload.id = user._id;
 
   if (user.platformRole !== PLATFORM_ROLES.SUPER_ADMIN) {
-    const workspace = await authValidation.throwErrorIfUserWorkspaceDoesNotExist(user._id);
-    userPayload.slug = workspace.slug;
+    const workspaces = await workspaceRepository.getWorkspacesByUserId(user._id);
+
+    userPayload.workspaces = (workspaces || []).map((workspace) => {
+      const member = workspace.members.find((member) => String(member.user._id) === String(userPayload.id));
+
+      return {
+        slug: workspace.slug || "",
+        title: workspace.title || "",
+        color: workspace.color || "",
+        status: workspace.status || "",
+        role: member?.role || "",
+        permissions: formatters.formatPermissions(PERMISSIONS[member?.role.toUpperCase()]) || [],
+      };
+    });
   }
 
   // Tokens

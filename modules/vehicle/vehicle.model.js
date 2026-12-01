@@ -12,6 +12,8 @@ const userSchema = {
   },
   licenseNumber: {
     type: String,
+    trim: true,
+    lowercase: true,
   },
   licenseExpiry: {
     type: Date,
@@ -107,16 +109,12 @@ const schema = new mongoose.Schema(
     usefulLife: {
       type: Number,
     },
-    assignedBy: {
+    inspector: {
       type: mongoose.Schema.Types.ObjectId,
       ref: MODELS.USER,
     },
     assignedOn: {
       type: Date,
-    },
-    inspector: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: MODELS.USER,
     },
     isDepreciable: {
       type: Boolean,

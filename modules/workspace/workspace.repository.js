@@ -1,6 +1,6 @@
 const Workspace = require("./workspace.model");
 
-const POPULATION_PIPELINE = [{ path: "user" }, { path: "members.user" }];
+const POPULATION_PIPELINE = [{ path: "members.user" }];
 
 exports.getAllWorkspaces = async (filters) => {
   return Workspace.find(filters).sort({ createdAt: -1 }).populate(POPULATION_PIPELINE).lean();
@@ -24,8 +24,16 @@ exports.getWorkspacesByIds = async (workspaceIds) => {
     .lean();
 };
 
+exports.getWorkspaceByIdAndUserId = async (userId, workspaceId) => {
+  return Workspace.findOne({ _id: workspaceId, "members.user": userId }).populate(POPULATION_PIPELINE).lean();
+};
+
 exports.getWorkspaceByUserId = async (userId) => {
-  return Workspace.findOne({ user: userId }).populate(POPULATION_PIPELINE).lean();
+  return Workspace.findOne({ "members.user": userId }).populate(POPULATION_PIPELINE).lean();
+};
+
+exports.getWorkspacesByUserId = async (userId) => {
+  return Workspace.find({ "members.user": userId }).populate(POPULATION_PIPELINE).lean();
 };
 
 exports.getWorkspaceBySlug = async (slug) => {

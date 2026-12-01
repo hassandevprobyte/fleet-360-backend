@@ -86,18 +86,18 @@ exports.transformVehiclesSummaryByGroup = async (vehiclesSummary, primaryGroup, 
 };
 
 exports.validateVehicleStatus = (payload) => {
-  const { status, driverDetails } = payload;
+  const { status, user } = payload;
 
   switch (status) {
     case STATUSES.VEHICLE.IN_HOUSE:
-      if (driverDetails) {
-        throw Boom.badRequest("Driver details should not be provided when status is 'In House'");
+      if (user) {
+        throw Boom.badRequest("User details should not be provided when status is 'In House'");
       }
       break;
 
     case STATUSES.VEHICLE.ASSIGNED:
-      if (!driverDetails) {
-        throw Boom.badRequest("Driver details must be provided when status is 'Assigned'");
+      if (!user) {
+        throw Boom.badRequest("User details must be provided when status is 'Assigned'");
       }
       break;
 

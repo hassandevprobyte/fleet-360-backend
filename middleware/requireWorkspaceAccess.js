@@ -19,15 +19,6 @@ const requireWorkspaceAccess = (req, res, next) => {
     return next();
   }
 
-  if (String(workspace?.user?._id) === String(user?._id)) {
-    req.context.workspaceAccess = {
-      role: WORKSPACE_ROLES.OWNER,
-      permissions: PERMISSIONS.OWNER,
-    };
-
-    return next();
-  }
-
   const member = workspace?.members.find((member) => String(member?.user?._id) === String(user?._id));
   if (member) {
     req.context.workspaceAccess = {

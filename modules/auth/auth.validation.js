@@ -40,12 +40,12 @@ exports.throwErrorIfUserEmailIsVerified = async (userId) => {
   }
 };
 
-exports.throwErrorIfUserWorkspaceDoesNotExist = async (userId) => {
-  const workspace = await workspaceRepository.getWorkspaceByUserId(userId);
+exports.throwErrorIfAnyUserWorkspaceDoesNotExist = async (userId) => {
+  const workspaces = await workspaceRepository.getWorkspacesByUserId(userId);
 
-  if (!workspace) {
+  if (!workspaces.length > 0) {
     throw Boom.notFound(message.error.workspace.notFound);
   }
 
-  return workspace;
+  return workspaces;
 };

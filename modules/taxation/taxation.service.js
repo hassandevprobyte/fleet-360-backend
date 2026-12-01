@@ -39,10 +39,10 @@ exports.getTaxationWithPagination = async (payload) => {
   return { data: taxation, meta };
 };
 
-exports.getTaxationById = async (taxationId) => {
-  joi.validate(taxationId, joiSchema.getTaxationById);
+exports.getTaxationById = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getTaxationById);
 
-  return taxationValidation.throwErrorIfTaxationDoesNotExist(taxationId);
+  return taxationValidation.throwErrorIfTaxationDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
 };
 
 exports.createTaxation = async (payload, attachmentPayload) => {
@@ -91,7 +91,7 @@ exports.updateTaxation = async (payload, attachmentPayload) => {
   try {
     const validatedPayload = joi.validate(payload, joiSchema.updateTaxation);
 
-    const existingTaxation = await taxationValidation.throwErrorIfTaxationDoesNotExist(validatedPayload.id);
+    const existingTaxation = await taxationValidation.throwErrorIfTaxationDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
     const updatePayload = {};
 
     if (validatedPayload.vehicle && validatedPayload.vehicle !== String(existingTaxation?.vehicle._id)) {
@@ -155,12 +155,12 @@ exports.updateTaxation = async (payload, attachmentPayload) => {
   }
 };
 
-exports.deleteTaxation = async (taxationId) => {
-  joi.validate(taxationId, joiSchema.getTaxationById);
+exports.deleteTaxation = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.getTaxationById);
 
-  await taxationValidation.throwErrorIfTaxationDoesNotExist(taxationId);
-  await attachmentService.deleteAttachmentsByResource(MODELS.TAXATION, taxationId);
-  await taxationRepository.deleteTaxationById(taxationId);
+  await taxationValidation.throwErrorIfTaxationDoesNotExistInContextOfWorkspace(validatedPayload.id, validatedPayload.workspace);
+  await attachmentService.deleteAttachmentsByResource(MODELS.TAXATION, validatedPayload.id);
+  await taxationRepository.deleteTaxationById(validatedPayload.id);
 
-  return { deletedId: taxationId };
+  return { deletedId: validatedPayload.id };
 };

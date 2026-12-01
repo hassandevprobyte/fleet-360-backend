@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 // Constants
-const { MODELS, STATUSES, PLATFORM_ROLES, WORKSPACE_ROLES } = require("../../common/constants");
+const { MODELS, STATUSES, PLATFORM_ROLES } = require("../../common/constants");
 
 const UserSchema = new mongoose.Schema(
   {
@@ -27,19 +27,6 @@ const UserSchema = new mongoose.Schema(
       type: String,
       enum: Object.values(PLATFORM_ROLES),
       required: [true, "Platform role is required"],
-    },
-    workspaceRole: {
-      type: String,
-      enum: Object.values(WORKSPACE_ROLES),
-      required: function () {
-        return this.platformRole === PLATFORM_ROLES.USER;
-      },
-    },
-    permissions: {
-      type: [String],
-      required: function () {
-        return Boolean(this.workspaceRole);
-      },
     },
     status: {
       type: String,

@@ -60,7 +60,7 @@ exports.createVehicle = async (payload, attachmentPayload) => {
 
     await Promise.all([
       workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace),
-      vehicleValidation.throwErrorIfVehicleLicensePlateExists(validatedPayload.licensePlate),
+      vehicleValidation.throwErrorIfVehicleLicensePlateExistsInContextOfWorkspace(validatedPayload.licensePlate, validatedPayload.workspace),
       picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.make, validatedPayload.workspace),
       picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.model, validatedPayload.workspace),
       picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.type, validatedPayload.workspace),
@@ -76,7 +76,7 @@ exports.createVehicle = async (payload, attachmentPayload) => {
     if (validatedPayload.condition) {
       await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.condition, validatedPayload.workspace);
     } else {
-      const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.VEHICLE, "condition");
+      const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(validatedPayload.workspace, MODELS.VEHICLE, "condition");
 
       validatedPayload.condition = condition._id;
     }
@@ -172,7 +172,7 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.licensePlate && validatedPayload.licensePlate !== existingVehicle.licensePlate) {
-      await vehicleValidation.throwErrorIfVehicleLicensePlateExists(validatedPayload.licensePlate);
+      await vehicleValidation.throwErrorIfVehicleLicensePlateExistsInContextOfWorkspace(validatedPayload.licensePlate, String(existingVehicle?.workspace?._id));
       updatePayload.licensePlate = validatedPayload.licensePlate;
     }
 
@@ -200,6 +200,8 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.status && validatedPayload.status !== existingVehicle?.status) {
+      vehicleHelpers.validateVehicleStatus({ status: validatedPayload.status, user: validatedPayload.user });
+
       updatePayload.status = validatedPayload.status;
     }
 
@@ -212,20 +214,12 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
       updatePayload.usefulLife = validatedPayload.usefulLife;
     }
 
-    if ((validatedPayload.assignedTo && validatedPayload.assignedTo, String(existingVehicle?.assignedTo))) {
-      updatePayload.assignedTo = validatedPayload.assignedTo;
-    }
-
-    if ((validatedPayload.assignedBy && validatedPayload.assignedBy, String(existingVehicle?.assignedBy))) {
-      updatePayload.assignedBy = validatedPayload.assignedBy;
+    if (validatedPayload.inspector && validatedPayload.inspector !== String(existingVehicle?.inspector)) {
+      updatePayload.inspector = validatedPayload.inspector;
     }
 
     if (validatedPayload.assignedOn && !validators.isSameDay(validatedPayload.assignedOn, existingVehicle?.assignedOn)) {
       updatePayload.assignedOn = validatedPayload.assignedOn;
-    }
-
-    if (validatedPayload.inspector && validatedPayload.inspector !== String(existingVehicle?.inspector)) {
-      updatePayload.inspector = validatedPayload.inspector;
     }
 
     const updatedAttachments = [

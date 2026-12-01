@@ -3,12 +3,15 @@ const Joi = require("../../config/joi");
 // Constants
 const { STATUSES } = require("../../common/constants");
 
-exports.getVehicleById = Joi.objectId().required();
+exports.getVehicleById = Joi.object({
+  workspace: Joi.objectId().required(),
+  id: Joi.objectId().required(),
+});
 
 const userSchema = Joi.object({
-  user: Joi.objectId().required(),
-  licenseNumber: Joi.string().trim().min(3).max(255).required(),
-  licenseExpiry: Joi.date().required(),
+  title: Joi.string().trim().lowercase().min(2).max(255).required(),
+  licenseNumber: Joi.string().trim().max(255),
+  licenseExpiry: Joi.date(),
 });
 
 exports.baseSchema = Joi.object({
@@ -45,8 +48,7 @@ exports.baseSchema = Joi.object({
   currentOdometer: Joi.number().min(0),
   status: Joi.string().valid(...Object.values(STATUSES.VEHICLE)),
   condition: Joi.objectId(),
-  usefulLife: Joi.number().min(0),
-  assignedBy: Joi.objectId(),
+  usefulLife: Joi.number().min(0).max(100),
   assignedOn: Joi.date(),
   inspector: Joi.objectId(),
   isDepreciable: Joi.boolean(),

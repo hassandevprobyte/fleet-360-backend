@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 // Constants
-const { COLORS, CURRENCY, DEPRECIATION, LOCALES, MODELS, STATUSES, TIMEZONE } = require("../../common/constants");
+const { COLORS, CURRENCY, DEPRECIATION, LOCALES, MODELS, STATUSES, TIMEZONE, WORKSPACE_ROLES } = require("../../common/constants");
 
 const memberSchema = {
   _id: false,
@@ -9,6 +9,11 @@ const memberSchema = {
     type: mongoose.Schema.Types.ObjectId,
     ref: MODELS.USER,
     required: [true, "user is required"],
+  },
+  role: {
+    type: String,
+    enum: Object.values(WORKSPACE_ROLES),
+    required: [true, "role is required"],
   },
   assignedAt: {
     type: Date,
@@ -51,11 +56,6 @@ const settingSchema = {
 
 const schema = new mongoose.Schema(
   {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: MODELS.USER,
-      required: [true, "user is required"],
-    },
     title: {
       type: String,
       trim: true,
@@ -97,7 +97,6 @@ const schema = new mongoose.Schema(
   { timestamps: true },
 );
 
-schema.index({ user: 1 }, { unique: true });
 schema.index({ "members.user": 1 });
 
 module.exports = mongoose.model(MODELS.WORKSPACE, schema);

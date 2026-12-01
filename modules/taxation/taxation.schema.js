@@ -1,6 +1,9 @@
 const Joi = require("../../config/joi");
 
-exports.getTaxationById = Joi.objectId().required();
+exports.getTaxationById = Joi.object({
+  workspace: Joi.objectId().required(),
+  id: Joi.objectId().required(),
+});
 
 exports.baseSchema = Joi.object({
   workspace: Joi.objectId(),

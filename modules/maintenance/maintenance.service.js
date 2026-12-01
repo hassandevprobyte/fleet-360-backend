@@ -60,7 +60,7 @@ exports.createMaintenance = async (payload, attachmentPayload) => {
     if (validatedPayload.priority) {
       await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.priority, validatedPayload.workspace);
     } else {
-      const priority = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.MAINTENANCE, "priority");
+      const priority = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(validatedPayload.workspace, MODELS.MAINTENANCE, "priority");
 
       validatedPayload.priority = priority._id;
     }
@@ -72,7 +72,7 @@ exports.createMaintenance = async (payload, attachmentPayload) => {
         if (c.condition) {
           await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(c.condition, validatedPayload.workspace);
         } else {
-          const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.MAINTENANCE, "checklist.condition");
+          const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(validatedPayload.workspace, MODELS.MAINTENANCE, "checklist.condition");
           c.condition = condition._id;
         }
       }
@@ -168,7 +168,11 @@ exports.updateMaintenance = async (payload, attachmentPayload) => {
         if (c.condition) {
           await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(c.condition, String(existingMaintenance?.workspace?._id));
         } else {
-          const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(MODELS.MAINTENANCE, "checklist.condition");
+          const condition = await picklistValidation.throwErrorIfDefaultPicklistDoesNotExistInContext(
+            String(existingMaintenance?.workspace?._id),
+            MODELS.MAINTENANCE,
+            "checklist.condition",
+          );
           c.condition = condition._id;
         }
       }

@@ -16,8 +16,8 @@ exports.throwErrorIfVehicleDoesNotExistInContextOfWorkspace = async (vehicleId, 
   return vehicle;
 };
 
-exports.throwErrorIfVehicleLicensePlateExists = async (licensePlate) => {
-  const licensePlateExists = await vehicleRepository.getVehicleByLicensePlate(licensePlate);
+exports.throwErrorIfVehicleLicensePlateExistsInContextOfWorkspace = async (licensePlate, workspaceId) => {
+  const licensePlateExists = await vehicleRepository.getVehicleByLicensePlateAndWorkspaceId(licensePlate, workspaceId);
 
   if (licensePlateExists) {
     throw Boom.conflict(message.error.vehicle.licensePlateExists);

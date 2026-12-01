@@ -1,5 +1,4 @@
 const bcrypt = require("bcrypt");
-const lodash = require("lodash");
 
 // Repository
 const userRepository = require("./user.repository");
@@ -7,7 +6,6 @@ const userRepository = require("./user.repository");
 // Validations
 const joi = require("../../config/joi");
 const joiSchema = require("./user.schema");
-const roleValidation = require("../role/role.validation");
 const userValidation = require("./user.validation");
 
 exports.getAllUsers = async (filters) => {
@@ -35,10 +33,6 @@ exports.createUser = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.createUser);
 
   await userValidation.throwErrorIfUserEmailExists(validatedPayload.email);
-
-  if (validatedPayload.roles) {
-    await roleValidation.throwErrorIfAnyRoleDoesNotExist(validatedPayload.roles);
-  }
 
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(validatedPayload.password, salt);
@@ -81,10 +75,6 @@ exports.updateUser = async (payload) => {
     updatePayload.platformRole = validatedPayload.platformRole;
   }
 
-  if (validatedPayload.workspaceRole && validatedPayload.workspaceRole !== existingUser.workspaceRole) {
-    updatePayload.workspaceRole = validatedPayload.workspaceRole;
-  }
-
   if (validatedPayload.hasOwnProperty("isActive") && validatedPayload.isActive !== existingUser.isActive) {
     updatePayload.isActive = validatedPayload.isActive;
   }
@@ -108,5 +98,6 @@ exports.deleteUser = async (userId) => {
   await userValidation.throwErrorIfUserDoesNotExist(userId);
 
   await userRepository.deleteUserById(userId);
+
   return { deletedId: userId };
 };

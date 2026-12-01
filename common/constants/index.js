@@ -9,7 +9,6 @@ exports.MODELS = Object.freeze({
   SUBSCRIPTION: "Subscription",
   TAXATION: "Taxation",
   WORKSPACE: "Workspace",
-  ROLE: "Role",
   USER: "User",
 });
 
@@ -20,13 +19,16 @@ exports.PLATFORM_ROLES = Object.freeze({
 
 exports.WORKSPACE_ROLES = Object.freeze({
   OWNER: "owner",
-  MEMBER: "member",
+  ADMIN: "admin",
+  MANAGER: "manager",
+  SUPERVISOR: "supervisor",
+  INSPECTOR: "inspector",
+  VIEWER: "viewer",
 });
 
 exports.PERMISSIONS = Object.freeze({
   SUPER_ADMIN: ["*"],
   OWNER: {
-    [exports.MODELS.ATTACHMENT]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.DEPRECIATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
@@ -36,12 +38,10 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.PICKLIST]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.SUBSCRIPTION]: ["READ"],
     [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.WORKSPACE]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.ROLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.USER]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.WORKSPACE]: ["READ", "UPDATE"],
+    [exports.MODELS.USER]: ["READ"],
   },
-  MEMBER: {
-    [exports.MODELS.ATTACHMENT]: ["CREATE", "READ", "UPDATE", "DELETE"],
+  ADMIN: {
     [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.DEPRECIATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
@@ -51,9 +51,57 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.PICKLIST]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.SUBSCRIPTION]: ["READ"],
     [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.WORKSPACE]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.ROLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.USER]: ["CREATE", "READ", "UPDATE", "DELETE"],
+    [exports.MODELS.WORKSPACE]: ["READ", "UPDATE"],
+    [exports.MODELS.USER]: ["READ"],
+  },
+  MANAGER: {
+    [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.DEPRECIATION]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.INSURANCE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.MAINTENANCE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.PICKLIST]: ["READ", "UPDATE"],
+    [exports.MODELS.SUBSCRIPTION]: ["READ"],
+    [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.WORKSPACE]: ["READ"],
+    [exports.MODELS.USER]: ["READ"],
+  },
+  SUPERVISOR: {
+    [exports.MODELS.CUSTOMER]: ["READ"],
+    [exports.MODELS.DEPRECIATION]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.INSURANCE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.MAINTENANCE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.PICKLIST]: ["READ", "UPDATE"],
+    [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE"],
+    [exports.MODELS.WORKSPACE]: ["READ"],
+    [exports.MODELS.USER]: ["READ"],
+  },
+  INSPECTOR: {
+    [exports.MODELS.CUSTOMER]: ["READ"],
+    [exports.MODELS.DEPRECIATION]: ["READ", "UPDATE"],
+    [exports.MODELS.VEHICLE]: ["READ", "UPDATE"],
+    [exports.MODELS.INSURANCE]: ["READ", "UPDATE"],
+    [exports.MODELS.MAINTENANCE]: ["READ", "UPDATE"],
+    [exports.MODELS.VEHICLE]: ["READ", "UPDATE"],
+    [exports.MODELS.PICKLIST]: ["READ"],
+    [exports.MODELS.TAXATION]: ["READ", "UPDATE"],
+    [exports.MODELS.WORKSPACE]: ["READ"],
+    [exports.MODELS.USER]: ["READ"],
+  },
+  VIEWER: {
+    [exports.MODELS.CUSTOMER]: ["READ"],
+    [exports.MODELS.DEPRECIATION]: ["READ"],
+    [exports.MODELS.VEHICLE]: ["READ"],
+    [exports.MODELS.INSURANCE]: ["READ"],
+    [exports.MODELS.MAINTENANCE]: ["READ"],
+    [exports.MODELS.VEHICLE]: ["READ"],
+    [exports.MODELS.PICKLIST]: ["READ"],
+    [exports.MODELS.TAXATION]: ["READ"],
+    [exports.MODELS.WORKSPACE]: ["READ"],
+    [exports.MODELS.USER]: ["READ"],
   },
 });
 

@@ -48,7 +48,7 @@ exports.getVehicleById = asyncHandler(async (req, res) => {
 // @route   POST /api/v1/vehicles
 // @access  Private
 exports.createVehicle = asyncHandler(async (req, res) => {
-  const vehiclePayload = {
+  const payload = {
     workspace: req.context?.workspace?._id,
     make: req.body.make,
     model: req.body.model,
@@ -67,7 +67,6 @@ exports.createVehicle = asyncHandler(async (req, res) => {
     status: req.body.status,
     condition: req.body.condition,
     usefulLife: req.body.usefulLife,
-    // assignedBy: req.context?.user._id,
     assignedOn: req.body.assignedOn,
     inspector: req.body.inspector,
     isDepreciable: req.body.isDepreciable,
@@ -80,7 +79,7 @@ exports.createVehicle = asyncHandler(async (req, res) => {
     uploadedBy: req.context?.user?._id,
   };
 
-  const data = await vehicleService.createVehicle(vehiclePayload, attachmentPayload);
+  const data = await vehicleService.createVehicle(payload, attachmentPayload);
 
   res.status(201).json(data);
 });
@@ -109,7 +108,6 @@ exports.updateVehicle = asyncHandler(async (req, res) => {
     status: req.body.status,
     condition: req.body.condition,
     usefulLife: req.body.usefulLife,
-    // assignedBy: req.context?.user._id,
     assignedOn: req.body.assignedOn,
     inspector: req.body.inspector,
     isDepreciable: req.body.isDepreciable,

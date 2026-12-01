@@ -77,8 +77,8 @@ exports.getVehicleByIdAndWorkspaceId = async (vehicleId, workspaceId) => {
   return Vehicle.findOne({ _id: vehicleId, workspace: workspaceId }).populate(POPULATION_PIPELINE).lean();
 };
 
-exports.getVehicleByLicensePlate = async (licensePlate) => {
-  return Vehicle.findOne({ licensePlate });
+exports.getVehicleByLicensePlateAndWorkspaceId = async (licensePlate, workspaceId) => {
+  return Vehicle.findOne({ licensePlate, workspace: workspaceId }).populate(POPULATION_PIPELINE).lean();
 };
 
 exports.createVehicle = async (payload) => {

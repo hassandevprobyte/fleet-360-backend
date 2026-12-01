@@ -8,6 +8,7 @@ const picklistRepository = require("../picklist/picklist.repository");
 const joi = require("../../config/joi");
 const joiSchema = require("./workspace.schema");
 const workspaceValidation = require("./workspace.validation");
+const userValidation = require("../user/user.validation");
 
 // Helpers
 const workspaceHelpers = require("./workspace.helper");
@@ -40,8 +41,6 @@ exports.getWorkspaceById = async (workspaceId) => {
 
 exports.createWorkspace = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.createWorkspace);
-
-  await workspaceValidation.throwErrorIfWorkspaceUserExists(validatedPayload.user);
 
   validatedPayload.slug = workspaceHelpers.generateWorkspaceSlug(env.WORKSPACE.SLUG_LENGTH);
 

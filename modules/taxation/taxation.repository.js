@@ -18,6 +18,10 @@ exports.getTaxationById = async (taxationId) => {
   return Taxation.findById(taxationId).populate(POPULATION_PIPELINE).lean();
 };
 
+exports.getTaxationByIdAndWorkspaceId = async (taxationId, workspaceId) => {
+  return Taxation.findOne({ _id: taxationId, workspace: workspaceId }).populate(POPULATION_PIPELINE).lean();
+};
+
 exports.getTaxationByVehicleId = async (vehicleId) => {
   return Taxation.findOne({ vehicle: vehicleId }).populate(POPULATION_PIPELINE).lean();
 };

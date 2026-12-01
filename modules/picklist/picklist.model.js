@@ -75,7 +75,7 @@ const PicklistSchema = new mongoose.Schema(
   { timestamps: true, minimize: false },
 );
 
-PicklistSchema.index({ value: 1, scope: 1, resource: 1, field: 1, parentPicklist: 1 }, { unique: true });
-PicklistSchema.index({ acronym: 1, scope: 1, resource: 1, field: 1, parentPicklist: 1 }, { unique: true, partialFilterExpression: { acronym: { $type: "string" } } });
+PicklistSchema.index({ workspace: 1, value: 1, scope: 1, resource: 1, field: 1, parentPicklist: 1 }, { unique: true });
+PicklistSchema.index({ workspace: 1, acronym: 1, scope: 1, resource: 1, field: 1, parentPicklist: 1 }, { unique: true, partialFilterExpression: { acronym: { $type: "string" } } });
 
 module.exports = mongoose.model(MODELS.PICKLIST, PicklistSchema);
