@@ -7,17 +7,18 @@ const { authLimiter } = require("../middleware/rateLimiter");
 const checkPermissions = require("../middleware/checkPermissions");
 const protect = require("../middleware/authMiddleware");
 const queryFilters = require("../middleware/queryFilters");
-const requireSuperAdminAccess = require("../middleware/requireSuperAdminAccess");
 const requireWorkspaceContext = require("../middleware/requireWorkspaceContext");
 const requireWorkspaceAccess = require("../middleware/requireWorkspaceAccess");
+const requirePlatformAccess = require("../middleware/requirePlatformAccess");
 
 // Constants
 const { MODELS } = require("../common/constants");
 
 // Admin routes
-const adminRoutes = [
-  { path: "/users", resource: MODELS.USER, route: require("./user/user.admin.route") },
-  { path: "/workspaces", resource: MODELS.WORKSPACE, route: require("./workspace/workspace.admin.route") },
+const platformRoutes = [
+  { path: "/subscriptions", resource: MODELS.SUBSCRIPTION, route: require("./subscription/subscription.route") },
+  { path: "/users", resource: MODELS.USER, route: require("./user/user.route") },
+  { path: "/workspaces", resource: MODELS.WORKSPACE, route: require("./workspace/workspace.route") },
 ];
 
 // Workspace routes
@@ -30,7 +31,6 @@ const workspaceRoutes = [
   { path: "/maintenance", resource: MODELS.MAINTENANCE, route: require("./maintenance/maintenance.route") },
   { path: "/picklists", resource: MODELS.PICKLIST, route: require("./picklist/picklist.route") },
   { path: "/taxation", resource: MODELS.TAXATION, route: require("./taxation/taxation.route") },
-  { path: "/users", resource: MODELS.USER, route: require("./user/user.route") },
   { path: "/", resource: MODELS.WORKSPACE, route: require("./workspace/workspace.route") },
 ];
 
@@ -59,12 +59,7 @@ const registerRoutes = (routes, { permissions = false } = {}) => {
 
 // Auth Routes
 router.use("/auth", authLimiter, require("./auth/auth.route"));
-
-// Admin Routes
-router.use("/admin", protect, requireSuperAdminAccess, registerRoutes(adminRoutes));
-router.use("/admin/:slug", protect, requireSuperAdminAccess, requireWorkspaceContext, requireWorkspaceAccess, registerRoutes(workspaceRoutes, { permissions: true }));
-
-// User Routes
+router.use("/", protect, requirePlatformAccess, registerRoutes(platformRoutes, { permissions: true }));
 router.use("/:slug", protect, requireWorkspaceContext, requireWorkspaceAccess, registerRoutes(workspaceRoutes, { permissions: true }));
 
 module.exports = router;

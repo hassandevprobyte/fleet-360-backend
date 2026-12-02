@@ -28,6 +28,11 @@ exports.WORKSPACE_ROLES = Object.freeze({
 
 exports.PERMISSIONS = Object.freeze({
   SUPER_ADMIN: ["*"],
+  USER: {
+    [exports.MODELS.SUBSCRIPTION]: ["READ"],
+    [exports.MODELS.WORKSPACE]: ["CREATE", "READ"],
+    [exports.MODELS.USER]: ["READ"],
+  },
   OWNER: {
     [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.DEPRECIATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
@@ -36,10 +41,8 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.MAINTENANCE]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.PICKLIST]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.SUBSCRIPTION]: ["READ"],
     [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.WORKSPACE]: ["READ", "UPDATE"],
-    [exports.MODELS.USER]: ["READ"],
   },
   ADMIN: {
     [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE", "DELETE"],
@@ -49,10 +52,8 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.MAINTENANCE]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.PICKLIST]: ["CREATE", "READ", "UPDATE", "DELETE"],
-    [exports.MODELS.SUBSCRIPTION]: ["READ"],
     [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE", "DELETE"],
     [exports.MODELS.WORKSPACE]: ["READ", "UPDATE"],
-    [exports.MODELS.USER]: ["READ"],
   },
   MANAGER: {
     [exports.MODELS.CUSTOMER]: ["CREATE", "READ", "UPDATE"],
@@ -62,10 +63,8 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.MAINTENANCE]: ["CREATE", "READ", "UPDATE"],
     [exports.MODELS.VEHICLE]: ["CREATE", "READ", "UPDATE"],
     [exports.MODELS.PICKLIST]: ["READ", "UPDATE"],
-    [exports.MODELS.SUBSCRIPTION]: ["READ"],
     [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE"],
     [exports.MODELS.WORKSPACE]: ["READ"],
-    [exports.MODELS.USER]: ["READ"],
   },
   SUPERVISOR: {
     [exports.MODELS.CUSTOMER]: ["READ"],
@@ -77,7 +76,6 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.PICKLIST]: ["READ", "UPDATE"],
     [exports.MODELS.TAXATION]: ["CREATE", "READ", "UPDATE"],
     [exports.MODELS.WORKSPACE]: ["READ"],
-    [exports.MODELS.USER]: ["READ"],
   },
   INSPECTOR: {
     [exports.MODELS.CUSTOMER]: ["READ"],
@@ -89,7 +87,6 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.PICKLIST]: ["READ"],
     [exports.MODELS.TAXATION]: ["READ", "UPDATE"],
     [exports.MODELS.WORKSPACE]: ["READ"],
-    [exports.MODELS.USER]: ["READ"],
   },
   VIEWER: {
     [exports.MODELS.CUSTOMER]: ["READ"],
@@ -101,7 +98,6 @@ exports.PERMISSIONS = Object.freeze({
     [exports.MODELS.PICKLIST]: ["READ"],
     [exports.MODELS.TAXATION]: ["READ"],
     [exports.MODELS.WORKSPACE]: ["READ"],
-    [exports.MODELS.USER]: ["READ"],
   },
 });
 
@@ -556,6 +552,10 @@ exports.MESSAGE = Object.freeze({
       titleExists: "Role title already exists",
       assignedOnUser: "Role is assigned on user",
     },
+    subscription: {
+      notFound: "Subscription not found",
+      titleExists: "Subscription title already exists",
+    },
     taxation: {
       notFound: "Taxation not found",
     },
@@ -657,6 +657,10 @@ exports.TYPES = Object.freeze({
     PERMANENT: "permanent",
     TEMPORARY: "temporary",
   },
+  SUBSCRIPTION_DISCOUNT: {
+    PERCENTAGE: "percentage",
+    FIXED: "fixed",
+  },
 });
 
 exports.LOCALES = Object.freeze({
@@ -709,3 +713,11 @@ exports.LOCALES = Object.freeze({
 });
 
 exports.LOGS_CSV_COLUMNS = ["timestamp", "level", "ip", "protocol", "method", "url", "request", "user", "status", "message", "duration", "meta"];
+
+exports.SUBSCRIPTION = Object.freeze({
+  INTERVALS: Object.freeze({
+    MONTHLY: "monthly",
+    QUARTERLY: "quarterly",
+    YEARLY: "yearly",
+  }),
+});

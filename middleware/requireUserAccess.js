@@ -5,17 +5,17 @@ const asyncHandler = require("express-async-handler");
 const userValidation = require("../modules/user/user.validation");
 
 // Constants
-const { MESSAGE: message, PLATFORM_ROLES } = require("../common/constants");
+const { MESSAGE, PLATFORM_ROLES } = require("../common/constants");
 
 const requireUserAccess = asyncHandler(async (req, res, next) => {
   if (!req.context?.user?._id) {
-    throw Boom.forbidden(message.error.auth.forbidden);
+    throw Boom.forbidden(MESSAGE.error.auth.forbidden);
   }
 
   const user = await userValidation.throwErrorIfUserDoesNotExist(req.context?.user?._id);
 
   if (user.platformRole !== PLATFORM_ROLES.USER) {
-    throw Boom.unauthorized(message.error.auth.unauthorized);
+    throw Boom.unauthorized(MESSAGE.error.auth.unauthorized);
   }
 
   next();

@@ -1,7 +1,7 @@
 const Boom = require("@hapi/boom");
 
 // Constants
-const { MESSAGE, PLATFORM_ROLES, WORKSPACE_ROLES, PERMISSIONS } = require("../common/constants");
+const { MESSAGE, PLATFORM_ROLES, PERMISSIONS } = require("../common/constants");
 
 const requireWorkspaceAccess = (req, res, next) => {
   const { user, workspace } = req.context;
@@ -11,7 +11,7 @@ const requireWorkspaceAccess = (req, res, next) => {
   }
 
   if (user.platformRole === PLATFORM_ROLES.SUPER_ADMIN) {
-    req.context.workspaceAccess = {
+    req.context.access = {
       role: PLATFORM_ROLES.SUPER_ADMIN,
       permissions: PERMISSIONS.SUPER_ADMIN,
     };
@@ -21,7 +21,7 @@ const requireWorkspaceAccess = (req, res, next) => {
 
   const member = workspace?.members.find((member) => String(member?.user?._id) === String(user?._id));
   if (member) {
-    req.context.workspaceAccess = {
+    req.context.access = {
       role: member?.role,
       permissions: PERMISSIONS[member?.role?.toUpperCase()],
     };

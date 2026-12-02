@@ -4,13 +4,7 @@ const Boom = require("@hapi/boom");
 const userValidation = require("./user.validation");
 
 // Constants
-const { SCOPE, MESSAGE: message } = require("../../common/constants");
-
-const normalizeToArray = (value) => {
-  if (!value) return [];
-
-  return Array.isArray(value) ? value.map(String) : [String(value)]; // TODO: replace this with created utility but be careful as its being converted to string
-};
+const { MESSAGE } = require("../../common/constants");
 
 exports.scope = (authUser, queryRoles) => {
   const userScope = authUser.effectiveScope;
@@ -52,6 +46,6 @@ exports.authorizeByScope = async (authUser, userId) => {
       return true;
 
     default:
-      throw Boom.unauthorized(message.error.auth.unauthorized);
+      throw Boom.forbidden(MESSAGE.error.auth.forbidden);
   }
 };

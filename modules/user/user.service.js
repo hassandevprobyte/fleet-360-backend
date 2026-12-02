@@ -48,11 +48,14 @@ exports.updateUser = async (payload) => {
   const existingUser = await userValidation.throwErrorIfUserDoesNotExist(validatedPayload.id);
   const updatePayload = {};
 
-  if (validatedPayload.name && existingUser.name !== validatedPayload.name) {
+  console.log("Payload => ", validatedPayload);
+  console.log("Exisiting => ", existingUser);
+
+  if (validatedPayload.name && validatedPayload.name !== existingUser?.name) {
     updatePayload.name = validatedPayload.name;
   }
 
-  if (validatedPayload.email && existingUser.email !== validatedPayload.email) {
+  if (validatedPayload.email && validatedPayload.email !== existingUser?.email) {
     await userValidation.throwErrorIfUserEmailExists(validatedPayload.email);
 
     updatePayload.email = validatedPayload.email;
@@ -71,19 +74,19 @@ exports.updateUser = async (payload) => {
     }
   }
 
-  if (validatedPayload.platformRole && validatedPayload.platformRole !== existingUser.platformRole) {
+  if (validatedPayload.platformRole && validatedPayload.platformRole !== existingUser?.platformRole) {
     updatePayload.platformRole = validatedPayload.platformRole;
   }
 
-  if (validatedPayload.hasOwnProperty("isActive") && validatedPayload.isActive !== existingUser.isActive) {
+  if (validatedPayload.hasOwnProperty("isActive") && validatedPayload.isActive !== existingUser?.isActive) {
     updatePayload.isActive = validatedPayload.isActive;
   }
 
-  if (validatedPayload.hasOwnProperty("isEmailVerified") && validatedPayload.isEmailVerified !== existingUser.isEmailVerified) {
+  if (validatedPayload.hasOwnProperty("isEmailVerified") && validatedPayload.isEmailVerified !== existingUser?.isEmailVerified) {
     updatePayload.isEmailVerified = validatedPayload.isEmailVerified;
   }
 
-  if (validatedPayload.emailVerifiedAt && validatedPayload.emailVerifiedAt !== existingUser.emailVerifiedAt) {
+  if (validatedPayload.emailVerifiedAt && validatedPayload.emailVerifiedAt !== existingUser?.emailVerifiedAt) {
     updatePayload.emailVerifiedAt = validatedPayload.emailVerifiedAt;
   }
 

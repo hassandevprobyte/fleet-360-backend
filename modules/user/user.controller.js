@@ -3,13 +3,14 @@ const asyncHandler = require("express-async-handler");
 // Services
 const userService = require("./user.service");
 
+// Scope
+const userScope = require("./user.scope");
+
 // @desc    Get all users
 // @route   GET /api/v1/users/all
 // @access  Private
 exports.getAllUsers = asyncHandler(async (req, res) => {
-  const { filters, workspace } = req.filters;
-
-  const data = await userService.getAllUsers(filters);
+  const data = await userService.getAllUsers(req.filters);
 
   res.status(200).json(data);
 });
@@ -18,10 +19,8 @@ exports.getAllUsers = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/users
 // @access  Private
 exports.getUsersWithPagination = asyncHandler(async (req, res) => {
-  const { filters, workspace } = req.filters;
-
   const payload = {
-    filters,
+    filters: req.filters,
     page: req.pagination.page,
     pageSize: req.pagination.pageSize,
     sort: req.pagination.sort,
@@ -66,7 +65,7 @@ exports.createUser = asyncHandler(async (req, res) => {
 // @access  Private
 exports.updateUser = asyncHandler(async (req, res) => {
   const payload = {
-    id: req.context?.user?._id || req.params.id,
+    id: req.params.id,
     name: req.body.name,
     email: req.body.email,
     password: req.body.password,
