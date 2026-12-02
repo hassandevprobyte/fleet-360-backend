@@ -64,6 +64,8 @@ exports.createUser = asyncHandler(async (req, res) => {
 // @route   PATCH /api/v1/users/:id
 // @access  Private
 exports.updateUser = asyncHandler(async (req, res) => {
+  await userScope.authorizeByScope(req.context.user, req.params.id);
+
   const payload = {
     id: req.params.id,
     name: req.body.name,
@@ -85,6 +87,8 @@ exports.updateUser = asyncHandler(async (req, res) => {
 // @route   DELETE /api/v1/users/:id
 // @access  Private
 exports.deleteUser = asyncHandler(async (req, res) => {
+  await userScope.authorizeByScope(req.context.user, req.params.id);
+
   const data = await userService.deleteUser(req.params.id);
 
   res.status(200).json(data);

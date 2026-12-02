@@ -4,46 +4,23 @@ const Boom = require("@hapi/boom");
 const userValidation = require("./user.validation");
 
 // Constants
-const { MESSAGE } = require("../../common/constants");
-
-exports.scope = (authUser, queryRoles) => {
-  const userScope = authUser.effectiveScope;
-  const requestedRoles = normalizeToArray(queryRoles);
-  const hasMatchingRole = requestedRoles.some((roleId) => authUser.roleIds.includes(roleId));
-
-  switch (userScope) {
-    case SCOPE.OWN:
-      if (hasMatchingRole) {
-        return { _id: authUser._id };
-      }
-
-      return { brands: authUser.brandIds };
-
-    case SCOPE.BRAND:
-      return { brands: authUser.brandIds };
-
-    case SCOPE.ALL:
-      return {};
-
-    default:
-      return { _id: authUser._id };
-  }
-};
+const { MESSAGE, PLATFORM_ROLES } = require("../../common/constants");
 
 exports.authorizeByScope = async (authUser, userId) => {
+  if (!authUser) {
+    throw Boom.forbidden(MESSAGE.error.auth.forbidden);
+  }
+
   const user = await userValidation.throwErrorIfUserDoesNotExist(userId);
 
-  const userScope = authUser.effectiveScope;
-
-  switch (userScope) {
-    case SCOPE.OWN:
-      return String(authUser.id) === String(user._id);
-
-    case SCOPE.BRAND:
-      return authUser.brandIds.some((brandId) => user.brands.map((b) => String(b._id)).includes(brandId));
-
-    case SCOPE.ALL:
+  switch (authUser.platformRole) {
+    case PLATFORM_ROLES.SUPER_ADMIN:
       return true;
+
+    case PLATFORM_ROLES.USER:
+      if (String(authUser._id) === String(user._id)) {
+        return true;
+      }
 
     default:
       throw Boom.forbidden(MESSAGE.error.auth.forbidden);

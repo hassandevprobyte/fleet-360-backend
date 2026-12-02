@@ -4,7 +4,7 @@ const bcrypt = require("bcrypt");
 const User = require("../modules/user/user.model");
 
 // Constants
-const { PERMISSIONS, PLATFORM_ROLES } = require("../common/constants");
+const { PLATFORM_ROLES } = require("../common/constants");
 
 // Environment Variables
 const env = require("../config/env");
@@ -14,9 +14,6 @@ exports.seedSuperAdmin = async () => {
     await User.findOneAndUpdate(
       { email: env.SUPER_ADMIN.EMAIL },
       {
-        $set: {
-          permissions: PERMISSIONS.SUPER_ADMIN,
-        },
         $setOnInsert: {
           name: env.SUPER_ADMIN.NAME,
           email: env.SUPER_ADMIN.EMAIL,
