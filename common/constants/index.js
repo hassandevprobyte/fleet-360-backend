@@ -5,6 +5,7 @@ exports.MODELS = Object.freeze({
   VEHICLE: "Vehicle",
   INSURANCE: "Insurance",
   MAINTENANCE: "Maintenance",
+  NOTIFICATION: "Notification",
   PICKLIST: "Picklist",
   SUBSCRIPTION: "Subscription",
   TAXATION: "Taxation",
@@ -527,6 +528,10 @@ exports.MESSAGE = Object.freeze({
     maintenance: {
       notFound: "Maintenance not found",
     },
+    notification: {
+      notFound: "Notification not found",
+      alreadyRead: "Notification is already marked as read",
+    },
     otp: {
       alreadyExists: "Otp already exists",
       notFound: "Otp not found",
@@ -651,7 +656,10 @@ exports.TIMEZONE = Object.freeze({
 });
 
 exports.TYPES = Object.freeze({
-  OTP: { EMAIL: "email", PHONE: "phone" },
+  OTP: {
+    EMAIL: "email",
+    PHONE: "phone",
+  },
   CUSTOMER_ADDRESS: {
     BILLING: "billing",
     PERMANENT: "permanent",
@@ -660,6 +668,29 @@ exports.TYPES = Object.freeze({
   SUBSCRIPTION_DISCOUNT: {
     PERCENTAGE: "percentage",
     FIXED: "fixed",
+  },
+  NOTIFICATION: {
+    VEHICLE_CREATED: "vehicle_created",
+    VEHICLE_UPDATED: "vehicle_updated",
+    VEHICLE_ASSIGNED: "vehicle_assigned",
+    MAINTENANCE_DUE: "maintenance_due",
+    MAINTENANCE_OVERDUE: "maintenance_overdue",
+    MAINTENANCE_COMPLETED: "maintenance_completed",
+    INSURANCE_EXPIRING: "insurance_expiring",
+    INSURANCE_EXPIRED: "insurance_expired",
+    TAXATION_EXPIRING: "taxation_expiring",
+    TAXATION_EXPIRED: "taxation_expired",
+    DEPRECIATION_CALCULATED: "depreciation_calculated",
+    WORKSPACE_UPDATED: "workspace_updated",
+    WORKSPACE_MEMBER_ADDED: "workspace_member_added",
+    WORKSPACE_MEMBER_REMOVED: "workspace_member_removed",
+    SUBSCRIPTION_RENEWAL: "subscription_renewal",
+    SUBSCRIPTION_EXPIRED: "subscription_expired",
+    SUBSCRIPTION_PAYMENT: "subscription_payment",
+    SYSTEM_ANNOUNCEMENT: "system_announcement",
+    SYSTEM_MAINTENANCE: "system_maintenance",
+    SYSTEM_UPDATE_AVAILABLE: "system_update_available",
+    SYSTEM_SECURITY_ALERT: "system_security_alert",
   },
 });
 
@@ -715,9 +746,17 @@ exports.LOCALES = Object.freeze({
 exports.LOGS_CSV_COLUMNS = ["timestamp", "level", "ip", "protocol", "method", "url", "request", "user", "status", "message", "duration", "meta"];
 
 exports.SUBSCRIPTION = Object.freeze({
-  INTERVALS: Object.freeze({
+  INTERVALS: {
     MONTHLY: "monthly",
     QUARTERLY: "quarterly",
     YEARLY: "yearly",
-  }),
+  },
+});
+
+exports.NOTIFICATION = Object.freeze({
+  SCOPE: {
+    GLOBAL: "global",
+    WORKSPACE: "workspace",
+    USER: "user",
+  },
 });

@@ -24,7 +24,7 @@ exports.getWorkspacesByIds = async (workspaceIds) => {
     .lean();
 };
 
-exports.getWorkspaceByIdAndUserId = async (userId, workspaceId) => {
+exports.getWorkspaceByIdAndUserId = async (workspaceId, userId) => {
   return Workspace.findOne({ _id: workspaceId, "members.user": userId }).populate(POPULATION_PIPELINE).lean();
 };
 

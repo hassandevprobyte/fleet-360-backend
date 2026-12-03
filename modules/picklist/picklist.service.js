@@ -107,55 +107,55 @@ exports.updatePicklist = async (payload) => {
 
   const updatePayload = {};
 
-  const updatedResource = validatedPayload.resource || existingPicklist.resource;
-  const updatedField = validatedPayload.field || existingPicklist.field;
-  const updatedParentPicklist = validatedPayload.parentPicklist ? validatedPayload.parentPicklist : (String(existingPicklist?.parentPicklist?._id) ?? null);
+  const updatedResource = validatedPayload.resource || existingPicklist?.resource;
+  const updatedField = validatedPayload.field || existingPicklist?.field;
+  const updatedParentPicklist = validatedPayload.parentPicklist ? validatedPayload.parentPicklist : existingPicklist?.parentPicklist?._id;
 
   const contextChanged =
-    updatedResource !== existingPicklist.resource || updatedField !== existingPicklist.field || updatedParentPicklist !== String(existingPicklist.parentPicklist?._id);
+    updatedResource !== existingPicklist?.resource || updatedField !== existingPicklist?.field || updatedParentPicklist !== String(existingPicklist?.parentPicklist?._id);
 
-  if (validatedPayload.title && validatedPayload.title !== existingPicklist.title) {
+  if (validatedPayload.title && validatedPayload.title !== existingPicklist?.title) {
     updatePayload.title = validatedPayload.title;
     updatePayload.value = updatePayload.title.toLowerCase();
   }
 
-  if (validatedPayload.acronym && validatedPayload.acronym !== existingPicklist.acronym) {
+  if (validatedPayload.acronym && validatedPayload.acronym !== existingPicklist?.acronym) {
     updatePayload.acronym = validatedPayload.acronym;
   }
 
-  if (validatedPayload.hasOwnProperty("preserveTitleFormatting") && validatedPayload.preserveTitleFormatting !== existingPicklist.preserveTitleFormatting) {
+  if (validatedPayload.hasOwnProperty("preserveTitleFormatting") && validatedPayload.preserveTitleFormatting !== existingPicklist?.preserveTitleFormatting) {
     updatePayload.preserveTitleFormatting = validatedPayload.preserveTitleFormatting;
   }
 
-  if (validatedPayload.resource && validatedPayload.resource !== existingPicklist.resource) {
+  if (validatedPayload.resource && validatedPayload.resource !== existingPicklist?.resource) {
     updatePayload.resource = validatedPayload.resource;
   }
 
-  if (validatedPayload.field && validatedPayload.field !== existingPicklist.field) {
+  if (validatedPayload.field && validatedPayload.field !== existingPicklist?.field) {
     updatePayload.field = validatedPayload.field;
   }
 
-  if ((validatedPayload.parentPicklist !== undefined && validatedPayload.parentPicklist !== String(existingPicklist?.parentPicklist?._id)) || updatePayload.resource) {
-    await picklistValidation.throwErrorIfPicklistDoesNotExistInContext(updatedParentPicklist, String(existingPicklist.workspace?._id), updatedResource);
+  if (validatedPayload.parentPicklist && validatedPayload.parentPicklist !== String(existingPicklist?.parentPicklist?._id)) {
+    await picklistValidation.throwErrorIfPicklistDoesNotExistInContext(updatedParentPicklist, String(existingPicklist?.workspace?._id), updatedResource);
 
     updatePayload.parentPicklist = validatedPayload.parentPicklist;
   }
 
-  if (validatedPayload.color && validatedPayload.color !== existingPicklist.color) {
+  if (validatedPayload.color && validatedPayload.color !== existingPicklist?.color) {
     updatePayload.color = validatedPayload.color;
   }
 
-  if (validatedPayload.order && validatedPayload.order !== existingPicklist.order) {
+  if (validatedPayload.order && validatedPayload.order !== existingPicklist?.order) {
     updatePayload.order = validatedPayload.order;
   }
 
-  if (validatedPayload.hasOwnProperty("isActive") && validatedPayload.isActive !== existingPicklist.isActive) {
+  if (validatedPayload.hasOwnProperty("isActive") && validatedPayload.isActive !== existingPicklist?.isActive) {
     updatePayload.isActive = validatedPayload.isActive;
   }
 
-  if ((validatedPayload.hasOwnProperty("isDefault") && validatedPayload.isDefault !== existingPicklist.isDefault) || contextChanged) {
+  if ((validatedPayload.hasOwnProperty("isDefault") && validatedPayload.isDefault !== existingPicklist?.isDefault) || contextChanged) {
     updatePayload.isDefault = await picklistHelpers.resolveDefaultPicklistInContext(
-      String(existingPicklist.workspace?._id),
+      String(existingPicklist?.workspace?._id),
       updatedResource,
       updatedField,
       updatedParentPicklist,
@@ -163,23 +163,23 @@ exports.updatePicklist = async (payload) => {
     );
   }
 
-  if (Object.keys(validatedPayload.meta).length > 0 && !lodash.isEqual(validatedPayload.meta, existingPicklist.meta)) {
+  if (Object.keys(validatedPayload.meta).length > 0 && !lodash.isEqual(validatedPayload.meta, existingPicklist?.meta)) {
     updatePayload.meta = validatedPayload.meta;
   }
 
   if (updatePayload.value || contextChanged) {
-    const updatedValue = updatePayload.value || existingPicklist.value;
+    const updatedValue = updatePayload.value || existingPicklist?.value;
 
     picklistValidation.throwErrorIfResourceOrFieldIsInvalid(updatedResource, updatedField);
-    await picklistValidation.throwErrorIfPicklistValueExistsInContext(updatedValue, String(existingPicklist.workspace?._id), updatedResource, updatedField, updatedParentPicklist);
+    await picklistValidation.throwErrorIfPicklistValueExistsInContext(updatedValue, String(existingPicklist?.workspace?._id), updatedResource, updatedField, updatedParentPicklist);
   }
 
-  if (updatePayload.acronym || contextChanged) {
-    const updatedAcronym = updatePayload.acronym || existingPicklist.acronym;
+  if (updatePayload.acronym) {
+    const updatedAcronym = updatePayload.acronym || existingPicklist?.acronym;
 
     await picklistValidation.throwErrorIfPicklistAcronymExistsInContext(
       updatedAcronym,
-      String(existingPicklist.workspace?._id),
+      String(existingPicklist?.workspace?._id),
       updatedResource,
       updatedField,
       updatedParentPicklist,

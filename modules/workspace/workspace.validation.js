@@ -49,3 +49,13 @@ exports.throwErrorIfWorkspaceSlugExists = async (slug) => {
     throw Boom.notFound(message.error.workspace.slugExists);
   }
 };
+
+exports.throwErrorIfWorkspaceUserDoesNotExist = async (workspaceId, userId) => {
+  const workspace = await workspaceRepository.getWorkspaceByIdAndUserId(workspaceId, userId);
+
+  if (!workspace) {
+    throw Boom.notFound(message.error.workspace.notFound);
+  }
+
+  return workspace;
+};
