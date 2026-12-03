@@ -25,4 +25,4 @@ exports.updateTaxation = exports.baseSchema
     id: Joi.objectId().required(),
     removedDocuments: Joi.array().items(Joi.objectId()).unique(),
   })
-  .fork(["workspace", "createdBy"], (schema) => schema.strip());
+  .fork(["createdBy"], (schema) => schema.strip());

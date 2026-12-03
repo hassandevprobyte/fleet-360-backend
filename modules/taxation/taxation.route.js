@@ -1,13 +1,17 @@
 const express = require("express");
 const router = express.Router();
 
+// Config
+const env = require("../../config/env");
+
 // Controllers
 const taxationController = require("./taxation.controller");
 
-// Multer
+// Middlewares
 const uploadMiddleware = require("../../middleware/uploadMiddleware");
+
 const upload = uploadMiddleware({
-  destination: "public/uploads/taxation",
+  destination: `${env.UPLOAD.DIRECTORY}/taxation`,
   uploadType: "fields",
   field: [{ name: "documents", maxCount: 10 }],
 });

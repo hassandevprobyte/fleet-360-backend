@@ -48,7 +48,7 @@ exports.getTaxationById = asyncHandler(async (req, res) => {
 // @route   POST /api/v1/taxation
 // @access  Private
 exports.createTaxation = asyncHandler(async (req, res) => {
-  const taxationPayload = {
+  const payload = {
     workspace: req.context?.workspace?._id,
     vehicle: req.body.vehicle,
     challanNumber: req.body.challanNumber,
@@ -66,7 +66,7 @@ exports.createTaxation = asyncHandler(async (req, res) => {
     uploadedBy: req.context?.user?._id,
   };
 
-  const data = await taxationService.createTaxation(taxationPayload, attachmentPayload);
+  const data = await taxationService.createTaxation(payload, attachmentPayload);
 
   res.status(201).json(data);
 });

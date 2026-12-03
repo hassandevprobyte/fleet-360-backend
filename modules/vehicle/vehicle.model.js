@@ -140,7 +140,7 @@ const schema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true },
+  { timestamps: true, minimize: false },
 );
 
 module.exports = mongoose.model(MODELS.VEHICLE, schema);

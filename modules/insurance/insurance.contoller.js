@@ -48,7 +48,7 @@ exports.getInsuranceById = asyncHandler(async (req, res) => {
 // @route   POST /api/v1/insurance
 // @access  Private
 exports.createInsurance = asyncHandler(async (req, res) => {
-  const insurancePayload = {
+  const payload = {
     workspace: req.context?.workspace?._id,
     vehicle: req.body.vehicle,
     policyNumber: req.body.policyNumber,
@@ -69,7 +69,7 @@ exports.createInsurance = asyncHandler(async (req, res) => {
     uploadedBy: req.context?.user?._id,
   };
 
-  const data = await insuranceService.createInsurance(insurancePayload, attachmentPayload);
+  const data = await insuranceService.createInsurance(payload, attachmentPayload);
 
   res.status(201).json(data);
 });

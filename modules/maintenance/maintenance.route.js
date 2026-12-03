@@ -1,13 +1,17 @@
 const express = require("express");
 const router = express.Router();
 
+// Config
+const env = require("../../config/env");
+
 // Controllers
 const maintenanceController = require("./maintenance.controller");
 
-// Multer
+// Middlewares
 const uploadMiddleware = require("../../middleware/uploadMiddleware");
+
 const upload = uploadMiddleware({
-  destination: "public/uploads/maintenance",
+  destination: `${env.UPLOAD.DIRECTORY}/maintenance`,
   uploadType: "fields",
   field: [
     { name: "beforeImages", maxCount: 10 },

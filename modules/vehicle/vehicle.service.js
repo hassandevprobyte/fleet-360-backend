@@ -30,7 +30,7 @@ const validators = require("../../common/validators");
 const removeUploadedFiles = require("../../common/utils/removeUploadedFiles");
 
 // Constants
-const { CURRENCY, MODELS, QUEUES, WORKERS, LOCALES } = require("../../common/constants");
+const { CURRENCY, MODELS, QUEUES, WORKERS, LOCALES, STATUSES } = require("../../common/constants");
 
 exports.getAllVehicles = async (filters) => {
   return vehicleRepository.getAllVehicles(filters);
@@ -203,6 +203,10 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
       vehicleHelpers.validateVehicleStatus({ status: validatedPayload.status, user: validatedPayload.user });
 
       updatePayload.status = validatedPayload.status;
+
+      if (updatePayload.status === STATUSES.VEHICLE.IN_HOUSE) {
+        updatePayload.$unset = { user: "" };
+      }
     }
 
     if (validatedPayload.condition && validatedPayload.condition !== String(existingVehicle?.condition._id)) {

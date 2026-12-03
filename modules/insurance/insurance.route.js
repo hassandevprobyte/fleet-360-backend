@@ -1,13 +1,16 @@
 const express = require("express");
 const router = express.Router();
 
+// Config
+const env = require("../../config/env");
+
 // Controllers
 const insuranceController = require("./insurance.contoller");
 
 // Multer
 const uploadMiddleware = require("../../middleware/uploadMiddleware");
 const upload = uploadMiddleware({
-  destination: "public/uploads/insurance",
+  destination: `${env.UPLOAD.DIRECTORY}/insurance`,
   uploadType: "fields",
   field: [{ name: "documents", maxCount: 10 }],
 });

@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
 
+// Config
+const env = require("../../config/env");
+
 // Controllers
 const notificationController = require("./notification.controller");
 
@@ -8,7 +11,7 @@ const notificationController = require("./notification.controller");
 const uploadMiddleware = require("../../middleware/uploadMiddleware");
 
 const upload = uploadMiddleware({
-  destination: "public/uploads/notification",
+  destination: `${env.UPLOAD.DIRECTORY}/notification`,
   uploadType: "fields",
   field: [{ name: "attachments", maxCount: 10 }],
 });

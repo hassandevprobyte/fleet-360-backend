@@ -48,9 +48,6 @@ exports.updateUser = async (payload) => {
   const existingUser = await userValidation.throwErrorIfUserDoesNotExist(validatedPayload.id);
   const updatePayload = {};
 
-  console.log("Payload => ", validatedPayload);
-  console.log("Exisiting => ", existingUser);
-
   if (validatedPayload.name && validatedPayload.name !== existingUser?.name) {
     updatePayload.name = validatedPayload.name;
   }

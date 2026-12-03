@@ -760,3 +760,9 @@ exports.NOTIFICATION = Object.freeze({
     USER: "user",
   },
 });
+
+exports.MIME_TYPES = {
+  IMAGES: ["image/jpeg", "image/png", "image/webp"],
+  VIDEOS: ["video/mp4", "video/quicktime", "video/webm", "video/3gpp"],
+  DOCUMENTS: ["application/pdf", "text/csv"],
+};

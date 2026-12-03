@@ -100,7 +100,7 @@ exports.updateInsurance = async (payload, attachmentPayload) => {
       updatePayload.provider = validatedPayload.provider;
     }
 
-    if (validatedPayload.status && validatedPayload.status !== existingMaintenance?.status) {
+    if (validatedPayload.status && validatedPayload.status !== existingInsurance?.status) {
       updatePayload.status = validatedPayload.status;
     }
 

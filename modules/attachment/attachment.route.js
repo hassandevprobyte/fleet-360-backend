@@ -1,13 +1,17 @@
 const express = require("express");
 const router = express.Router();
 
+// Config
+const env = require("../../config/env");
+
 // Controllers
 const attachmentController = require("../attachment/attachment.controller");
 
-// Multer
+// Middlewares
 const uploadMiddleware = require("../../middleware/uploadMiddleware");
+
 const upload = uploadMiddleware({
-  destination: (req) => `public/uploads/${req.params.resource}/${req.params.resourceId}`,
+  destination: (req) => `${env.UPLOAD.DIRECTORY}/${req.params.resource}/${req.params.resourceId}`,
   uploadType: "array",
   field: "files",
 });
