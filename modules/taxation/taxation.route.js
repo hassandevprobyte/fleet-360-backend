@@ -4,6 +4,9 @@ const router = express.Router();
 // Config
 const env = require("../../config/env");
 
+// Common
+const { MIME_TYPES } = require("../../common/constants");
+
 // Controllers
 const taxationController = require("./taxation.controller");
 
@@ -14,6 +17,7 @@ const upload = uploadMiddleware({
   destination: `${env.UPLOAD.DIRECTORY}/taxation`,
   uploadType: "fields",
   field: [{ name: "documents", maxCount: 10 }],
+  allowedMimeTypes: [...MIME_TYPES.IMAGES, ...MIME_TYPES.DOCUMENTS],
 });
 
 router.route("/").get(taxationController.getTaxationWithPagination).post(upload, taxationController.createTaxation);

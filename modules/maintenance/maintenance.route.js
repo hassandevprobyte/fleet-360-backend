@@ -4,6 +4,9 @@ const router = express.Router();
 // Config
 const env = require("../../config/env");
 
+// Common
+const { MIME_TYPES } = require("../../common/constants");
+
 // Controllers
 const maintenanceController = require("./maintenance.controller");
 
@@ -17,6 +20,7 @@ const upload = uploadMiddleware({
     { name: "beforeImages", maxCount: 10 },
     { name: "afterImages", maxCount: 10 },
   ],
+  allowedMimeTypes: [...MIME_TYPES.IMAGES, ...MIME_TYPES.VIDEOS, ...MIME_TYPES.DOCUMENTS],
 });
 
 router.route("/").get(maintenanceController.getMaintenanceWithPagination).post(upload, maintenanceController.createMaintenance);

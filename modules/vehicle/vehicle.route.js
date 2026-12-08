@@ -20,7 +20,7 @@ const upload = uploadMiddleware({
     { name: "images", maxCount: 10 },
     { name: "documents", maxCount: 10 },
   ],
-  allowedMimeTypes: [...MIME_TYPES.IMAGES, MIME_TYPES.DOCUMENTS],
+  allowedMimeTypes: [...MIME_TYPES.IMAGES, ...MIME_TYPES.VIDEOS, ...MIME_TYPES.DOCUMENTS],
 });
 
 router.route("/").get(vehicleController.getVehiclesWithPagination).post(upload, vehicleController.createVehicle);

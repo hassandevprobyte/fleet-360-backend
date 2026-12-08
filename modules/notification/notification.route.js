@@ -4,6 +4,9 @@ const router = express.Router();
 // Config
 const env = require("../../config/env");
 
+// Common
+const { MIME_TYPES } = require("../../common/constants");
+
 // Controllers
 const notificationController = require("./notification.controller");
 
@@ -14,6 +17,7 @@ const upload = uploadMiddleware({
   destination: `${env.UPLOAD.DIRECTORY}/notification`,
   uploadType: "fields",
   field: [{ name: "attachments", maxCount: 10 }],
+  allowedMimeTypes: [...MIME_TYPES.IMAGES],
 });
 
 router.route("/").get(notificationController.getNotificationWithPagination).post(upload, notificationController.createNotification);

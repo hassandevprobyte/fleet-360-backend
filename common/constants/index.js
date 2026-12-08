@@ -757,7 +757,7 @@ exports.NOTIFICATION = Object.freeze({
 });
 
 exports.MIME_TYPES = {
-  IMAGES: ["image/jpeg", "image/png", "image/webp"],
-  VIDEOS: ["video/mp4", "video/quicktime", "video/webm", "video/3gpp"],
-  DOCUMENTS: ["application/pdf", "text/csv"],
+  IMAGES: ["image/jpeg", "image/png", "image/webp", "image/bmp"],
+  VIDEOS: ["video/mp4", "video/webm", "video/quicktime", "video/mpeg"],
+  DOCUMENTS: ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
 };
