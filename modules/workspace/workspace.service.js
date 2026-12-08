@@ -8,13 +8,9 @@ const picklistRepository = require("../picklist/picklist.repository");
 const joi = require("../../config/joi");
 const joiSchema = require("./workspace.schema");
 const workspaceValidation = require("./workspace.validation");
-const userValidation = require("../user/user.validation");
 
 // Helpers
-const workspaceHelpers = require("./workspace.helper");
-
-// Environment Variables
-const { env } = require("../../config");
+const workspaceHelper = require("./workspace.helper");
 
 exports.getAllWorkspaces = async (filters) => {
   return workspaceRepository.getAllWorkspaces(filters);
@@ -42,7 +38,7 @@ exports.getWorkspaceById = async (workspaceId) => {
 exports.createWorkspace = async (payload) => {
   const validatedPayload = joi.validate(payload, joiSchema.createWorkspace);
 
-  validatedPayload.slug = workspaceHelpers.generateWorkspaceSlug(env.WORKSPACE.SLUG_LENGTH);
+  validatedPayload.slug = await workspaceHelper.generateeWorkspaceSlug();
 
   const workspace = await workspaceRepository.createWorkspace(validatedPayload);
 

@@ -97,6 +97,7 @@ const schema = new mongoose.Schema(
   { timestamps: true },
 );
 
+schema.index({ slug: 1 }, { unique: 1 });
 schema.index({ "members.user": 1 });
 
 module.exports = mongoose.model(MODELS.WORKSPACE, schema);
