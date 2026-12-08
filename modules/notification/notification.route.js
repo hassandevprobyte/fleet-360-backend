@@ -17,7 +17,9 @@ const upload = uploadMiddleware({
 });
 
 router.route("/").get(notificationController.getNotificationWithPagination).post(upload, notificationController.createNotification);
-router.route("/all").get(notificationController.getAllNotification);
+router.route("/read").patch(notificationController.markNotificationsAsRead);
+router.route("/count-unread").get(notificationController.getUnreadNotificationsCount);
+router.route("/all").get(notificationController.getAllNotifications);
 router.route("/:id").get(notificationController.getNotificationById).patch(upload, notificationController.updateNotification).delete(notificationController.deleteNotification);
 
 module.exports = router;

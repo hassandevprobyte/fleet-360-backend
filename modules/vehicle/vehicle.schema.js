@@ -9,6 +9,7 @@ exports.getVehicleById = Joi.object({
 });
 
 const userSchema = Joi.object({
+  employeeId: Joi.string().trim().uppercase().min(2).max(255).required(),
   title: Joi.string().trim().lowercase().min(2).max(255).required(),
   licenseNumber: Joi.string().trim().max(255),
   licenseExpiry: Joi.date(),

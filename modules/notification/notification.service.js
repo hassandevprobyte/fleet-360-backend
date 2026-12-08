@@ -1,5 +1,8 @@
 const lodash = require("lodash");
 
+// Service
+const attachmentService = require("../attachment/attachment.service");
+
 // Repositories
 const notificationRepository = require("./notification.repository");
 
@@ -14,8 +17,9 @@ const workspaceValidation = require("../workspace/workspace.validation");
 const attachmentHelpers = require("../attachment/attachment.helper");
 
 // Common
-const { MODELS, NOTIFICATION } = require("../../common/constants");
+const { MODELS } = require("../../common/constants");
 const validators = require("../../common/validators");
+const normalizeToArray = require("../../common/utils/normalizeToArray");
 const removeUploadedFiles = require("../../common/utils/removeUploadedFiles");
 
 exports.getAllNotifications = async (filters) => {
@@ -41,19 +45,24 @@ exports.getNotificationById = async (notificationId) => {
   return notificationValidation.throwErrorIfNotificationDoesNotExist(notificationId);
 };
 
+exports.getUnreadNotificationsCount = async (filters) => {
+  return notificationRepository.getNotificationCount({
+    ...filters,
+    readAt: null,
+  });
+};
+
 exports.createNotification = async (payload, attachmentPayload) => {
   try {
     const validatedPayload = joi.validate(payload, joiSchema.createNotification);
 
-    await userValidation.throwErrorIfUserDoesNotExist(validatedPayload.createdBy);
+    await Promise.all([userValidation.throwErrorIfUserDoesNotExist(validatedPayload.createdBy), userValidation.throwErrorIfUserDoesNotExist(validatedPayload.user)]);
 
     if (validatedPayload.workspace) {
-      await workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace);
-    }
-
-    if (validatedPayload.recipients.length) {
-      const recipients = validatedPayload.recipients.map((recipient) => recipient.user);
-      await userValidation.throwErrorIfAnyUserDoesNotExist(recipients);
+      await Promise.all([
+        workspaceValidation.throwErrorIfWorkspaceDoesNotExist(validatedPayload.workspace),
+        workspaceValidation.throwErrorIfWorkspaceUserDoesNotExist(validatedPayload.workspace, validatedPayload.user),
+      ]);
     }
 
     const notification = await notificationRepository.createNotification(validatedPayload);
@@ -86,14 +95,6 @@ exports.updateNotification = async (payload, attachmentPayload) => {
     const existingNotification = await notificationValidation.throwErrorIfNotificationDoesNotExist(validatedPayload.id);
     const updatePayload = {};
 
-    if (validatedPayload.scope && validatedPayload.scope !== existingNotification?.scope) {
-      updatePayload.scope = validatedPayload.scope;
-    }
-
-    if (validatedPayload.recipients && !lodash.isEqual(validatedPayload.recipients, existingNotification?.recipients)) {
-      updatePayload.recipients = validatedPayload.recipients;
-    }
-
     if (validatedPayload.type && validatedPayload.type !== existingNotification?.type) {
       updatePayload.type = validatedPayload.type;
     }
@@ -106,8 +107,12 @@ exports.updateNotification = async (payload, attachmentPayload) => {
       updatePayload.content = validatedPayload.content;
     }
 
-    if (validatedPayload.actionLink && validatedPayload.actionLink !== existingNotification?.actionLink) {
-      updatePayload.actionLink = validatedPayload.actionLink;
+    if (validatedPayload.actionLinks && !lodash.isEqual(validatedPayload.actionLinks, existingNotification?.actionLinks)) {
+      updatePayload.actionLinks = validatedPayload.actionLinks;
+    }
+
+    if (validatedPayload.readAt && !validators.isSameDay(validatedPayload.readAt, existingNotification?.readAt)) {
+      updatePayload.readAt = validatedPayload.readAt;
     }
 
     if (validatedPayload.expiresAt && !validators.isSameDay(validatedPayload.expiresAt, existingNotification?.expiresAt)) {
@@ -138,26 +143,39 @@ exports.updateNotification = async (payload, attachmentPayload) => {
   }
 };
 
+exports.markNotificationsAsRead = async (payload) => {
+  const validatedPayload = joi.validate(payload, joiSchema.markNotificationsAsRead);
+
+  const notificationIds = normalizeToArray(validatedPayload.ids);
+  const workspaceId = validatedPayload.workspace || null;
+
+  await userValidation.throwErrorIfUserDoesNotExist(validatedPayload.user);
+
+  if (workspaceId) {
+    await workspaceValidation.throwErrorIfWorkspaceUserDoesNotExist(workspaceId, validatedPayload.user);
+  }
+
+  await notificationValidation.throwErrorIfAnyNotificationDoesNotExistInContext(notificationIds, validatedPayload.user, workspaceId);
+  await notificationValidation.throwErrorIfAnyNotificationIsMarkedAsRead(notificationIds);
+
+  const updateFilters = {
+    _id: { $in: notificationIds },
+    user: validatedPayload.user,
+    workspace: workspaceId,
+    readAt: null,
+  };
+
+  return notificationRepository.updateBulkNotifications(updateFilters, {
+    $set: { readAt: new Date() },
+  });
+};
+
 exports.deleteNotification = async (notificationId) => {
   joi.validate(notificationId, joiSchema.getNotificationById);
 
   await notificationValidation.throwErrorIfNotificationDoesNotExist(notificationId);
-
+  await attachmentService.deleteAttachmentsByResource(MODELS.NOTIFICATION, notificationId);
   await notificationRepository.deleteNotificationById(notificationId);
 
   return { deletedId: notificationId };
-};
-
-exports.markNotificationAsRead = async (payload) => {
-  const validatedPayload = joi.validate(payload, joiSchema.markNotificationAsRead);
-
-  const notification = await notificationValidation.throwErrorIfNotificationDoesNotExist(validatedPayload.id);
-  await notificationValidation.throwErrorIfNotificationRecepientDoesNotExist(validatedPayload.id, validatedPayload.user);
-  await notificationValidation.throwErrorIfNotificationIsMarkedAsRead(validatedPayload.id, validatedPayload.user);
-
-  if (notification.scope === NOTIFICATION.SCOPE.WORKSPACE) {
-    await workspaceValidation.throwErrorIfWorkspaceUserDoesNotExist(notification?.workspace?._id, validatedPayload.user);
-  }
-
-  return notificationRepository.markNotificationAsRead(validatedPayload.id, validatedPayload.user);
 };

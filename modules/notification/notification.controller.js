@@ -3,11 +3,18 @@ const asyncHandler = require("express-async-handler");
 // Services
 const notificationService = require("./notification.service");
 
+// Scope
+const notificationScope = require("./notification.scope");
+
 // @desc    Get all notification
 // @route   GET /api/v1/notification/all
 // @access  Private
-exports.getAllNotification = asyncHandler(async (req, res) => {
-  const data = await notificationService.getAllNotification(req.filters);
+exports.getAllNotifications = asyncHandler(async (req, res) => {
+  const scopeQuery = notificationScope.scope(req.context?.user, req.context?.workspace?._id);
+
+  const filters = { ...req.query, ...scopeQuery };
+
+  const data = await notificationService.getAllNotifications(filters);
 
   res.status(200).json(data);
 });
@@ -16,8 +23,10 @@ exports.getAllNotification = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/notification
 // @access  Private
 exports.getNotificationWithPagination = asyncHandler(async (req, res) => {
+  const scopeQuery = notificationScope.scope(req.context?.user, req.context?.workspace?._id);
+
   const payload = {
-    filters: req.filters,
+    filters: { ...req.filters, ...scopeQuery },
     page: req.pagination.page,
     pageSize: req.pagination.pageSize,
     sort: req.pagination.sort,
@@ -32,7 +41,22 @@ exports.getNotificationWithPagination = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/notification/:id
 // @access  Private
 exports.getNotificationById = asyncHandler(async (req, res) => {
+  await notificationScope.authorizeByScope(req.context?.user, req.params.id);
+
   const data = await notificationService.getNotificationById(req.params.id);
+
+  res.status(200).json(data);
+});
+
+// @desc    Count unread notification
+// @route   DELETE /api/v1/notification/count-unread
+// @access  Private
+exports.getUnreadNotificationsCount = asyncHandler(async (req, res) => {
+  const scopeQuery = notificationScope.scope(req.context?.user, req.context?.workspace?._id);
+
+  const filters = { ...req.filters, ...scopeQuery };
+
+  const data = await notificationService.getUnreadNotificationsCount(filters);
 
   res.status(200).json(data);
 });
@@ -42,25 +66,20 @@ exports.getNotificationById = asyncHandler(async (req, res) => {
 // @access  Private
 exports.createNotification = asyncHandler(async (req, res) => {
   const payload = {
-    workspace: req.context?.workspace?._id,
-    vehicle: req.body.vehicle,
+    user: req.body.user,
+    workspace: req.body.workspace,
     type: req.body.type,
-    status: req.body.status,
-    priority: req.body.priority,
-    vendor: req.body.vendor,
-    status: req.body.status,
-    startDate: req.body.startDate,
-    endDate: req.body.endDate,
-    odometer: req.body.odometer,
-    cost: req.body.cost,
-    checklist: req.body.checklist,
-    notes: req.body.notes,
+    title: req.body.title,
+    content: req.body.content,
+    actionLinks: req.body.actionLinks,
+    readAt: req.body.readAt,
+    expiresAt: req.body.expiresAt,
+    metadata: req.body.metadata,
     createdBy: req.context?.user._id,
   };
 
   const attachmentPayload = {
-    beforeImages: req.files?.beforeImages,
-    afterImages: req.files?.afterImages,
+    attachments: req.files?.attachments,
     uploadedBy: req.context?.user._id,
   };
 
@@ -74,27 +93,19 @@ exports.createNotification = asyncHandler(async (req, res) => {
 // @access  Private
 exports.updateNotification = asyncHandler(async (req, res) => {
   const payload = {
-    workspace: req.context?.workspace?._id,
     id: req.params.id,
-    vehicle: req.body.vehicle,
     type: req.body.type,
-    status: req.body.status,
-    priority: req.body.priority,
-    vendor: req.body.vendor,
-    status: req.body.status,
-    startDate: req.body.startDate,
-    endDate: req.body.endDate,
-    odometer: req.body.odometer,
-    cost: req.body.cost,
-    checklist: req.body.checklist,
-    notes: req.body.notes,
-    removedBeforeImages: req.body.removedBeforeImages,
-    removedAfterImages: req.body.removedAfterImages,
+    title: req.body.title,
+    content: req.body.content,
+    actionLinks: req.body.actionLinks,
+    readAt: req.body.readAt,
+    expiresAt: req.body.expiresAt,
+    metadata: req.body.metadata,
+    removedAttachments: req.body.removedAttachments,
   };
 
   const attachmentPayload = {
-    beforeImages: req.files?.beforeImages,
-    afterImages: req.files?.afterImages,
+    attachments: req.files?.attachments,
     uploadedBy: req.context?.user._id,
   };
 
@@ -104,9 +115,26 @@ exports.updateNotification = asyncHandler(async (req, res) => {
 });
 
 // @desc    Delete notification
+// @route   DELETE /api/v1/notification/read
+// @access  Private
+exports.markNotificationsAsRead = asyncHandler(async (req, res) => {
+  const payload = {
+    user: req.context?.user?._id,
+    workspace: req.context?.workspace?._id,
+    ids: req.body.ids,
+  };
+
+  const data = await notificationService.markNotificationsAsRead(payload);
+
+  res.status(200).json(data);
+});
+
+// @desc    Delete notification
 // @route   DELETE /api/v1/notification/:id
 // @access  Private
 exports.deleteNotification = asyncHandler(async (req, res) => {
+  await notificationScope.authorizeByScope(req.context?.user, req.params.id);
+
   const data = await notificationService.deleteNotification(req.params.id);
 
   res.status(200).json(data);

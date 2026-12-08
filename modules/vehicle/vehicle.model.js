@@ -5,6 +5,11 @@ const { MODELS, STATUSES } = require("../../common/constants");
 
 const userSchema = {
   _id: false,
+  employeeId: {
+    type: String,
+    trim: true,
+    uppercase: true,
+  },
   title: {
     type: String,
     trim: true,

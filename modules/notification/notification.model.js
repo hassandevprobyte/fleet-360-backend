@@ -1,52 +1,23 @@
 const mongoose = require("mongoose");
 
 // Common
-const { MODELS, NOTIFICATION, TYPES } = require("../../common/constants");
-
-const recipientSchema = {
-  _id: false,
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: MODELS.USER,
-    required: [true, "recipients user is required"],
-  },
-  isRead: {
-    type: Boolean,
-    default: false,
-  },
-  readAt: {
-    type: Date,
-    default: null,
-  },
-  isDeleted: {
-    type: Boolean,
-    default: false,
-  },
-  deletedAt: {
-    type: Date,
-    default: null,
-  },
-};
+const { MODELS, TYPES } = require("../../common/constants");
 
 const schema = new mongoose.Schema(
   {
-    scope: {
-      type: String,
-      enum: Object.values(NOTIFICATION.SCOPE),
-      required: [true, "notification scope is required"],
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.USER,
+      required: [true, "user is required"],
     },
     workspace: {
       type: mongoose.Schema.Types.ObjectId,
       ref: MODELS.WORKSPACE,
     },
-    recipients: {
-      type: [recipientSchema],
-      default: [],
-    },
     type: {
       type: String,
       enum: Object.values(TYPES.NOTIFICATION),
-      required: [true, "notification type is required"],
+      required: [true, "type is required"],
     },
     title: {
       type: String,
@@ -58,10 +29,6 @@ const schema = new mongoose.Schema(
       type: String,
       trim: true,
       lowercase: true,
-      required: [true, "content is required"],
-    },
-    actionLink: {
-      type: String,
     },
     attachments: [
       {
@@ -69,28 +36,41 @@ const schema = new mongoose.Schema(
         ref: MODELS.ATTACHMENT,
       },
     ],
-    expiresAt: {
+    actionLinks: [
+      {
+        _id: false,
+        label: {
+          type: String,
+          trim: true,
+          lowercase: true,
+        },
+        url: {
+          type: String,
+          trim: true,
+        },
+      },
+    ],
+    readAt: {
       type: Date,
     },
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: MODELS.USER,
-      required: [true, "created by is required"],
+    expiresAt: {
+      type: Date,
     },
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {},
     },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: MODELS.USER,
+      required: [true, "user is required"],
+    },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true, minimize: false },
 );
 
-// Indexes
+schema.index({ user: 1, readAt: 1, createdAt: -1 });
+schema.index({ user: 1, workspace: 1, createdAt: -1 });
 schema.index({ workspace: 1, createdAt: -1 });
-schema.index({ "recipients.user": 1, createdAt: -1 });
-schema.index({ "recipients.user": 1, "recipients.isRead": 1 });
-schema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model(MODELS.NOTIFICATION, schema);

@@ -30,6 +30,7 @@ const workspaceRoutes = [
   { path: "/vehicles", resource: MODELS.VEHICLE, route: require("./vehicle/vehicle.route") },
   { path: "/insurance", resource: MODELS.INSURANCE, route: require("./insurance/insurance.route") },
   { path: "/maintenance", resource: MODELS.MAINTENANCE, route: require("./maintenance/maintenance.route") },
+  { path: "/notifications", resource: MODELS.NOTIFICATION, route: require("./notification/notification.route") },
   { path: "/picklists", resource: MODELS.PICKLIST, route: require("./picklist/picklist.route") },
   { path: "/taxation", resource: MODELS.TAXATION, route: require("./taxation/taxation.route") },
   { path: "/", resource: MODELS.WORKSPACE, route: require("./workspace/workspace.route") },
