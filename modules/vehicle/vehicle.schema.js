@@ -28,7 +28,7 @@ exports.baseSchema = Joi.object({
     switch: [
       {
         is: STATUSES.VEHICLE.IN_HOUSE,
-        then: Joi.forbidden(),
+        then: Joi.strip(),
       },
       {
         is: STATUSES.VEHICLE.ASSIGNED,

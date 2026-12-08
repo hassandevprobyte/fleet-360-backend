@@ -40,7 +40,14 @@ const createApp = () => {
   app.use(requestLogger);
 
   // Static files
-  app.use("/public", express.static(path.join(__dirname, "public")));
+  app.use(
+    "/public",
+    (req, res, next) => {
+      res.set("Cross-Origin-Resource-Policy", "cross-origin");
+      next();
+    },
+    express.static(path.join(__dirname, "public")),
+  );
 
   // Common middleware
   app.use(pagination);

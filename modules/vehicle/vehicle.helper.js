@@ -84,27 +84,3 @@ exports.transformVehiclesSummaryByGroup = async (vehiclesSummary, primaryGroup, 
 
   return { ...vehiclesSummary, primaryGroupWise, secondaryGroupWise };
 };
-
-exports.validateVehicleStatus = (payload) => {
-  const { status, user } = payload;
-
-  switch (status) {
-    case STATUSES.VEHICLE.IN_HOUSE:
-      if (user) {
-        throw Boom.badRequest("User details should not be provided when status is 'In House'");
-      }
-      break;
-
-    case STATUSES.VEHICLE.ASSIGNED:
-      if (!user) {
-        throw Boom.badRequest("User details must be provided when status is 'Assigned'");
-      }
-      break;
-
-    case STATUSES.VEHICLE.IN_MAINTENANCE:
-      break;
-
-    default:
-      break;
-  }
-};
