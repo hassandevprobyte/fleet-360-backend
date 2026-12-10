@@ -37,3 +37,7 @@ exports.updateTaxationById = async (taxationId, payload) => {
 exports.deleteTaxationById = async (taxationId) => {
   return Taxation.findByIdAndDelete(taxationId);
 };
+
+exports.deleteBulkTaxationByWorkspaceId = async (workspaceId) => {
+  return Taxation.deleteMany({ workspace: workspaceId });
+};

@@ -16,27 +16,8 @@ exports.getAllPicklists = async (filters) => {
   return picklistRepository.getAllPicklists(filters);
 };
 
-exports.getPicklistCategories = async (filters) => {
-  const picklists = await picklistRepository.getAllPicklists(filters);
-
-  const categories = [
-    ...new Map(
-      picklists.map((picklist) => {
-        const key = `${picklist.resource}.${picklist.field}`;
-
-        return [
-          key,
-          {
-            key,
-            resource: picklist.resource ?? null,
-            field: picklist.field,
-          },
-        ];
-      }),
-    ).values(),
-  ];
-
-  return categories;
+exports.getPicklistCategories = async () => {
+  return picklistHelpers.getModelsUsingPicklist();
 };
 
 exports.getPicklistsWithPagination = async (payload) => {

@@ -193,6 +193,9 @@ exports.updateVehicle = async (payload, attachmentPayload) => {
     }
 
     if (validatedPayload.currentOdometer && validatedPayload.currentOdometer !== existingVehicle?.currentOdometer) {
+      const initialOdometer = validatedPayload.initialOdometer || existingVehicle?.initialOdometer;
+
+      await vehicleValidation.throwErrorIfCurrentOdometerIsLessThanInitialOdometer(validatedPayload.currentOdometer, initialOdometer);
       updatePayload.currentOdometer = validatedPayload.currentOdometer;
     }
 

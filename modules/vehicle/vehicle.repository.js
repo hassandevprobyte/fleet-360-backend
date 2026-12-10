@@ -92,3 +92,7 @@ exports.updateVehicleById = async (vehicleId, payload) => {
 exports.deleteVehicleById = async (vehicleId) => {
   return Vehicle.findByIdAndDelete(vehicleId);
 };
+
+exports.deleteBulkVehiclesByWorkspaceId = async (workspaceId) => {
+  return Vehicle.deleteMany({ workspace: workspaceId });
+};

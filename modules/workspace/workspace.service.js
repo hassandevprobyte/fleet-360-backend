@@ -3,6 +3,12 @@ const lodash = require("lodash");
 // Repositories
 const workspaceRepository = require("./workspace.repository");
 const picklistRepository = require("../picklist/picklist.repository");
+const vehicleRepository = require("../vehicle/vehicle.repository");
+const maintenanceRepository = require("../maintenance/maintenance.repository");
+const insuranceRepository = require("../insurance/insurance.repository");
+const taxationRepository = require("../taxation/taxation.repository");
+const customerRepository = require("../customer/customer.repository");
+const depreciationRepository = require("../depreciation/depreciation.repository");
 
 // Validations
 const joi = require("../../config/joi");
@@ -86,6 +92,16 @@ exports.deleteWorkspace = async (workspaceId) => {
   joi.validate(workspaceId, joiSchema.getWorkspaceById);
 
   await workspaceValidation.throwErrorIfWorkspaceDoesNotExist(workspaceId);
+
+  await Promise.all([
+    picklistRepository.deleteBulkPicklistsByWorkspaceId(workspaceId),
+    vehicleRepository.deleteBulkVehiclesByWorkspaceId(workspaceId),
+    maintenanceRepository.deleteBulkMaintenanceByWorkspaceId(workspaceId),
+    insuranceRepository.deleteBulkInsuranceByWorkspaceId(workspaceId),
+    taxationRepository.deleteBulkTaxationByWorkspaceId(workspaceId),
+    customerRepository.deleteBulkCustomerByWorkspaceId(workspaceId),
+    depreciationRepository.deleteBulkDepreciationByWorkspaceId(workspaceId),
+  ]);
 
   await workspaceRepository.deleteWorkspaceById(workspaceId);
 

@@ -83,3 +83,7 @@ exports.clearDefaultsInContext = async (workspace, resource, field, parentPickli
 exports.deletePicklistById = async (picklistId) => {
   return Picklist.findByIdAndDelete(picklistId);
 };
+
+exports.deleteBulkPicklistsByWorkspaceId = async (workspaceId) => {
+  return Picklist.deleteMany({ workspace: workspaceId });
+};

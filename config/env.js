@@ -51,7 +51,7 @@ const envSchema = Joi.object({
 
   BODY_LIMIT: Joi.string().default("100kb"),
 
-  UPLOAD_DIRECTORY: Joi.string().default("/public/uploads"),
+  UPLOAD_DIRECTORY: Joi.string().default("public/uploads"),
   UPLOAD_FILE_SIZE: Joi.number().default(5),
 
   WIDGET_CONFIG_CACHE_TTL: Joi.number().integer().default(300),

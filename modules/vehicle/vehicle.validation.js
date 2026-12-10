@@ -33,3 +33,9 @@ exports.throwErrorIfVehicleDoesNotExistsInWorkspace = async (vehicleId, workspac
 
   return vehicle;
 };
+
+exports.throwErrorIfCurrentOdometerIsLessThanInitialOdometer = (currentOdometer, initialOdometer) => {
+  if (initialOdometer > currentOdometer) {
+    throw Boom.conflict(message.error.vehicle.invalidOdometer);
+  }
+};

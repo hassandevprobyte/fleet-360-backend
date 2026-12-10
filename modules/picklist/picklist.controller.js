@@ -18,9 +18,7 @@ exports.getAllPicklists = asyncHandler(async (req, res) => {
 // @route   GET /api/v1/picklists/category
 // @access  Private
 exports.getPicklistCategories = asyncHandler(async (req, res) => {
-  const filters = { ...req.filters, workspace: req.context?.workspace?._id };
-
-  const data = await picklistService.getPicklistCategories(filters);
+  const data = await picklistService.getPicklistCategories();
 
   res.status(200).json(data);
 });

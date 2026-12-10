@@ -70,7 +70,7 @@ const schema = new mongoose.Schema(
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: MODELS.PICKLIST,
+      ref: MODELS.USER,
       required: [true, "created by is required"],
     },
     beforeImages: [

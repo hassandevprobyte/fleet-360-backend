@@ -37,3 +37,7 @@ exports.deleteDepreciationById = async (depreciationId) => {
 exports.deleteDepreciationByVehicleId = async (vehicleId) => {
   return Depreciation.findOneAndDelete({ vehicle: vehicleId });
 };
+
+exports.deleteBulkDepreciationByWorkspaceId = async (workspaceId) => {
+  return Depreciation.deleteMany({ workspace: workspaceId });
+};

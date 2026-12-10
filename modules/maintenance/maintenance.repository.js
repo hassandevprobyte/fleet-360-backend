@@ -53,3 +53,7 @@ exports.deleteMaintenanceById = async (maintenanceId) => {
 exports.deleteMaintenanceByVehicleId = async (vehicleId) => {
   return Maintenance.findOneAndDelete({ vehicle: vehicleId });
 };
+
+exports.deleteBulkMaintenanceByWorkspaceId = async (workspaceId) => {
+  return Maintenance.deleteMany({ workspace: workspaceId });
+};

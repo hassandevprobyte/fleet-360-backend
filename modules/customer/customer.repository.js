@@ -37,3 +37,7 @@ exports.updateCustomerById = async (customerId, payload) => {
 exports.deleteCustomerById = async (customerId) => {
   return Customer.findByIdAndDelete(customerId);
 };
+
+exports.deleteBulkCustomerByWorkspaceId = async (workspaceId) => {
+  return Customer.deleteMany({ workspace: workspaceId });
+};

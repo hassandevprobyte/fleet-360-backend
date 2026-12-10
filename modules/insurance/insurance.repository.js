@@ -37,3 +37,7 @@ exports.updateInsuranceById = async (insuranceId, payload) => {
 exports.deleteInsuranceById = async (insuranceId) => {
   return Insurance.findByIdAndDelete(insuranceId);
 };
+
+exports.deleteBulkInsuranceByWorkspaceId = async (workspaceId) => {
+  return Insurance.deleteMany({ workspace: workspaceId });
+};

@@ -2,7 +2,6 @@ const Boom = require("@hapi/boom");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const { fileTypeFromFile } = require("file-type");
 
 // Environment Variables
 const env = require("../config/env");

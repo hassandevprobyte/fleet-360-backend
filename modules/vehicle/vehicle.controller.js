@@ -105,6 +105,7 @@ exports.updateVehicle = asyncHandler(async (req, res) => {
     purchaseDate: req.body.purchaseDate,
     rent: req.body.rent,
     initialOdometer: req.body.initialOdometer,
+    currentOdometer: req.body.currentOdometer,
     status: req.body.status,
     condition: req.body.condition,
     usefulLife: req.body.usefulLife,
