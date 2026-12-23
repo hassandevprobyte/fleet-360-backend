@@ -22,8 +22,17 @@ const { MODELS } = require("../../common/constants");
 const validators = require("../../common/validators");
 const removeUploadedFiles = require("../../common/utils/removeUploadedFiles");
 
-const startOfYear = (year) => new Date(Date.UTC(year, 0, 1));
-const endOfYear = (year) => new Date(Date.UTC(year, 11, 31));
+const startOfMonth = (date) => {
+  const value = new Date(date);
+
+  return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), 1));
+};
+
+const endOfMonth = (date) => {
+  const value = new Date(date);
+
+  return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth() + 1, 0));
+};
 
 exports.getAllTaxation = async (filters) => {
   return taxationRepository.getAllTaxation(filters);
@@ -57,8 +66,8 @@ exports.createTaxation = async (payload, attachmentPayload) => {
       await picklistValidation.throwErrorIfPicklistDoesNotExistInContextOfWorkspace(validatedPayload.jurisdiction, validatedPayload.workspace);
     }
 
-    validatedPayload.startDate = startOfYear(validatedPayload.startDate);
-    validatedPayload.endDate = endOfYear(validatedPayload.endDate);
+    validatedPayload.startDate = startOfMonth(validatedPayload.startDate);
+    validatedPayload.endDate = endOfMonth(validatedPayload.endDate);
 
     if (validatedPayload.filingDate) {
       validators.isValidDateRange(validatedPayload.filingDate);
@@ -110,17 +119,17 @@ exports.updateTaxation = async (payload, attachmentPayload) => {
       updatePayload.jurisdiction = validatedPayload.jurisdiction;
     }
 
-    const updatedStartDate = validatedPayload.startDate ? startOfYear(new Date(validatedPayload.startDate).getUTCFullYear()) : existingTaxation?.startDate;
-    const updatedEndDate = validatedPayload.endDate ? endOfYear(new Date(validatedPayload.endDate).getUTCFullYear()) : existingTaxation?.endDate;
+    const updatedStartDate = validatedPayload.startDate ? startOfMonth(validatedPayload.startDate) : existingTaxation?.startDate;
+    const updatedEndDate = validatedPayload.endDate ? endOfMonth(validatedPayload.endDate) : existingTaxation?.endDate;
 
     validators.isValidDateRange(updatedStartDate, updatedEndDate);
 
     if (validatedPayload.startDate && !validators.isSameDay(validatedPayload.startDate, existingTaxation?.startDate)) {
-      updatePayload.startDate = startOfYear(validatedPayload.startDate);
+      updatePayload.startDate = startOfMonth(validatedPayload.startDate);
     }
 
     if (validatedPayload.endDate && !validators.isSameDay(validatedPayload.endDate, existingTaxation?.endDate)) {
-      updatePayload.endDate = endOfYear(validatedPayload.endDate);
+      updatePayload.endDate = endOfMonth(validatedPayload.endDate);
     }
 
     if (validatedPayload.filingDate && !validators.isSameDay(validatedPayload.filingDate, existingTaxation?.filingDate)) {

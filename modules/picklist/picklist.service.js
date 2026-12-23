@@ -126,7 +126,7 @@ exports.updatePicklist = async (payload) => {
     updatePayload.color = validatedPayload.color;
   }
 
-  if (validatedPayload.order && validatedPayload.order !== existingPicklist?.order) {
+  if (validatedPayload.order !== undefined && validatedPayload.order !== existingPicklist.order) {
     updatePayload.order = validatedPayload.order;
   }
 
@@ -152,7 +152,14 @@ exports.updatePicklist = async (payload) => {
     const updatedValue = updatePayload.value || existingPicklist?.value;
 
     picklistValidation.throwErrorIfResourceOrFieldIsInvalid(updatedResource, updatedField);
-    await picklistValidation.throwErrorIfPicklistValueExistsInContext(updatedValue, String(existingPicklist?.workspace?._id), updatedResource, updatedField, updatedParentPicklist);
+    await picklistValidation.throwErrorIfPicklistValueExistsInContext(
+      updatedValue,
+      String(existingPicklist?.workspace?._id),
+      updatedResource,
+      updatedField,
+      updatedParentPicklist,
+      validatedPayload.id,
+    );
   }
 
   if (updatePayload.acronym) {
@@ -164,6 +171,7 @@ exports.updatePicklist = async (payload) => {
       updatedResource,
       updatedField,
       updatedParentPicklist,
+      validatedPayload.id,
     );
   }
 

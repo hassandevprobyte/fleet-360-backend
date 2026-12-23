@@ -43,12 +43,12 @@ exports.getPicklistByIdAndContext = async (picklistId, workspaceId, resource, fi
   return Picklist.findOne(filters);
 };
 
-exports.getPicklistByValueInContext = (value, workspaceId, resource, field, parentPicklist = null) => {
-  return Picklist.findOne({ value, workspace: workspaceId, resource, field, parentPicklist });
+exports.getPicklistByValueInContext = (value, workspaceId, resource, field, parentPicklist = null, excludeId = "") => {
+  return Picklist.findOne({ value, workspace: workspaceId, resource, field, parentPicklist, ...(excludeId && { _id: { $ne: excludeId } }) });
 };
 
-exports.getPicklistByAcronymInContext = (acronym, workspaceId, resource, field, parentPicklist = null) => {
-  return Picklist.findOne({ acronym, workspace: workspaceId, resource, field, parentPicklist });
+exports.getPicklistByAcronymInContext = (acronym, workspaceId, resource, field, parentPicklist = null, excludeId = "") => {
+  return Picklist.findOne({ acronym, workspace: workspaceId, resource, field, parentPicklist, ...(excludeId && { _id: { $ne: excludeId } }) });
 };
 
 exports.getDefaultPicklistInContext = (workspaceId, resource, field, parentPicklist = null) => {

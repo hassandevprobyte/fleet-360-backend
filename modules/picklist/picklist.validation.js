@@ -49,16 +49,16 @@ exports.throwErrorIfAnyPicklistDoesNotExistInContextOfWorkspace = async (picklis
   return picklists;
 };
 
-exports.throwErrorIfPicklistValueExistsInContext = async (value, workspaceId, resource, field, parentPicklist) => {
-  const exists = await picklistRepository.getPicklistByValueInContext(value, workspaceId, resource, field, parentPicklist);
+exports.throwErrorIfPicklistValueExistsInContext = async (value, workspaceId, resource, field, parentPicklist, excludeId) => {
+  const exists = await picklistRepository.getPicklistByValueInContext(value, workspaceId, resource, field, parentPicklist, excludeId);
 
   if (exists) {
     throw Boom.conflict(message.error.picklist.titleExists);
   }
 };
 
-exports.throwErrorIfPicklistAcronymExistsInContext = async (acronym, workspaceId, resource, field, parentPicklist) => {
-  const exists = await picklistRepository.getPicklistByAcronymInContext(acronym, workspaceId, resource, field, parentPicklist);
+exports.throwErrorIfPicklistAcronymExistsInContext = async (acronym, workspaceId, resource, field, parentPicklist, excludeId) => {
+  const exists = await picklistRepository.getPicklistByAcronymInContext(acronym, workspaceId, resource, field, parentPicklist, excludeId);
 
   if (exists) {
     throw Boom.conflict(message.error.picklist.acronymExists);
